@@ -35,17 +35,17 @@ function modal(t,html,fn){$('#mt').textContent=t;$('#mf').innerHTML=html;$('#mod
 const shut=()=>$('#modal').classList.remove('show');
 function siteForm(id){const s=D().sites.find(x=>x.id===id)||{};imgData=s.image||'';
  modal(id?'Edit Website':'Add Website',`<label>নাম<input name="name" required value="${esc(s.name)}"></label><div class="two"><label>ক্যাটাগরি<select name="category">${CATS.map(c=>`<option ${c===s.category?'selected':''}>${c}</option>`).join('')}</select></label><label>অফার দাম (৳) — কাস্টমার যা দিবে<input name="price" type="number" min="0" required value="${s.price??''}"></label></div><label>আসল দাম (৳) — কাটা দেখাবে<input name="oldPrice" type="number" min="0" placeholder="ঐচ্ছিক" value="${s.oldPrice??''}"></label><label>বিবরণ<textarea name="desc" required>${esc(s.desc)}</textarea></label><label>ছবি আপলোড<input type="file" id="fi" accept="image/*"></label><img id="pv" alt="" style="max-height:120px;border-radius:12px" ${imgData?`src="${esc(imgData)}"`:'hidden'}><label>Live Demo URL<input name="demo" type="url" placeholder="https://..." value="${esc(s.demo)}"></label><div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn gold">Save</button></div>`,f=>{
-  const o={id:id||uid(),name:f.name.value.trim(),category:f.category.value,price:+f.price.value,oldPrice:+f.oldPrice.value||0,desc:f.desc.value.trim(),image:imgData,demo:f.demo.value.trim()};
+  const o={id:id||uid(),created:s.created||Date.now(),name:f.name.value.trim(),category:f.category.value,price:+f.price.value,oldPrice:+f.oldPrice.value||0,desc:f.desc.value.trim(),image:imgData,demo:f.demo.value.trim()};
   const i=D().sites.findIndex(x=>x.id===id);i<0?D().sites.unshift(o):D().sites[i]=o;DB.save();shut();draw();DB.toast('সংরক্ষিত')});
  $('#fi').onchange=e=>e.target.files[0]&&DB.img(e.target.files[0],d=>{imgData=d;$('#pv').src=d;$('#pv').hidden=false})}
 const A={
 sAdd:()=>siteForm(),sEdit:id=>siteForm(id),sDel:id=>{if(confirm('মুছবেন?')){D().sites=D().sites.filter(s=>s.id!==id);DB.save();draw()}},
 oOk(id){const o=D().orders.find(x=>x.id===id);o.status='paid';DB.led('sale',o.price,o.site+' ('+o.name+')',{via:'direct',ref:id});DB.save();draw();DB.toast('অর্ডার অনুমোদিত')},
-oNo(id){D().orders.find(x=>x.id===id).status='rejected';DB.save();draw()},oDone(id){D().orders.find(x=>x.id===id).status='done';DB.save();draw()},
-oRef(id){const o=D().orders.find(x=>x.id===id);if(!confirm(tk(o.price)+' রিফান্ড করবেন?'))return;o.status='rejected';
+oNo(id){const o=D().orders.find(x=>x.id===id);o.status='rejected';DB.free(o.trx);DB.save();draw()},oDone(id){D().orders.find(x=>x.id===id).status='done';DB.save();draw()},
+oRef(id){const o=D().orders.find(x=>x.id===id);if(!confirm(tk(o.price)+' রিফান্ড করবেন?'))return;o.status='rejected';DB.free(o.trx);
  if(o.method==='wallet')DB.walletTx(o.phone,o.price,'রিফান্ড: '+o.site);DB.led('refund',o.price,'রিফান্ড: '+o.site,{via:o.method==='wallet'?'wallet':'direct',ref:id});DB.save();draw()},
 fOk(id){const f=D().funds.find(x=>x.id===id);f.status='approved';DB.walletTx(f.phone,f.amt,'Add Fund ('+METHODS[f.method].n+')');DB.led('topup',f.amt,'Wallet top-up '+f.phone+' · '+METHODS[f.method].n+' '+f.trx,{via:f.method,ref:id});DB.save();draw();DB.toast('ব্যালেন্সে যোগ হয়েছে')},
-fNo(id){D().funds.find(x=>x.id===id).status='rejected';DB.save();draw()},
+fNo(id){const f=D().funds.find(x=>x.id===id);f.status='rejected';DB.free(f.trx);DB.save();draw()},
 wAdj(p){modal('Adjust '+p,`<label>পরিমাণ (+ বোনাস / − কাটা)<input name="a" type="number" required></label><label>নোট<input name="n" required></label><p class="muted">+ হলে খরচ (বোনাস), − হলে আয় হিসেবে ledger-এ উঠবে।</p><button class="btn gold">Apply</button>`,f=>{const a=+f.a.value;if(!a)return;DB.walletTx(p,a,f.n.value);DB.led(a>0?'expense':'income',Math.abs(a),'Wallet adjust '+p+': '+f.n.value);DB.save();shut();draw()})},
 lAdd(){modal('নতুন এন্ট্রি',`<label>ধরন<select name="t"><option value="expense">খরচ</option><option value="income">আয়</option></select></label><label>পরিমাণ (৳)<input name="a" type="number" min="1" required></label><label>নোট<input name="n" required placeholder="যেমন: হোস্টিং, ডোমেইন"></label><button class="btn gold">Save</button>`,f=>{DB.led(f.t.value,f.a.value,f.n.value,{manual:1});DB.save();shut();draw()})},
 csv(){const r=[['Date','Type','Via','Note','Amount'],...D().ledger.map(x=>[new Date(x.t).toISOString(),x.type,x.via||'',(x.note||'').replace(/"/g,'""'),x.amt])];dl('ledger.csv',r.map(a=>a.map(c=>`"${c}"`).join(',')).join('\n'),'text/csv')},
@@ -67,5 +67,6 @@ addEventListener('storage',()=>{DB.load();if(!$('#modal').classList.contains('sh
 document.addEventListener('keydown',e=>e.key==='Escape'&&(shut(),closeSide()));
 function unlock(){$('#lock').hidden=true;go('dashboard')}
 $('#logout').onclick=()=>{sessionStorage.removeItem('wb_adm');location.reload()};
-$('#lockF').onsubmit=e=>{e.preventDefault();if($('#pin').value===D().set.pin){sessionStorage.setItem('wb_adm','1');unlock()}else $('#pinE').textContent='PIN ভুল হয়েছে'};
+$('#lockF').onsubmit=e=>{e.preventDefault();DB.ready.then(()=>{if($('#pin').value===D().set.pin){sessionStorage.setItem('wb_adm','1');unlock()}else $('#pinE').textContent='PIN ভুল হয়েছে'})};
+DB.onSync=()=>{const x=document.activeElement;if(!$('#lock').hidden||$('#modal').classList.contains('show')||(x&&x.matches('input,textarea,select')))return;draw()};
 sessionStorage.getItem('wb_adm')?unlock():$('#pin').focus();
