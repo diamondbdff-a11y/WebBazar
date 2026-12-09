@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07060d"><title>WebBazar — প্রিমিয়াম ওয়েবসাইট মার্কেটপ্লেস</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"><link rel="stylesheet" href="styles.css?v=5"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07060d"><link rel="icon" href="logo.svg" type="image/svg+xml"><title>WebBazar — প্রিমিয়াম ওয়েবসাইট মার্কেটপ্লেস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="styles.css?v=6"></head>
 <body><div class="aurora"></div>
-<header class="top"><a class="logo" href="#home"><b>W</b><span id="brand">WebBazar</span></a>
+<header class="top"><a class="logo" href="#home" aria-label="WebBazar"><img class="lm" src="logo.svg" alt=""><span id="brand">WebBazar</span></a>
 <nav id="nav"><a href="#home">হোম</a><a href="#market">ওয়েবসাইট</a><a href="#how">কীভাবে কিনবেন</a><a href="#contact">যোগাযোগ</a></nav>
-<button class="wpill" id="wBtn" aria-label="ওয়ালেট"><span>ওয়ালেট</span><b id="wBal">৳0</b><i>+ Add Fund</i></button>
+<button class="wpill" id="wBtn" aria-label="ওয়ালেট খুলুন ও ফান্ড যোগ করুন"><span class="wl"><small>ওয়ালেট</small><b id="wBal">৳0</b></span><i><em>+</em><span class="ad">Add Fund</span></i></button>
 <button class="burger" id="hamb" aria-label="Menu">☰</button></header>
 <main>
 <section class="hero" id="home"><div><h1>আপনার ব্র্যান্ডের জন্য প্রিমিয়াম ওয়েবসাইট</h1><p>গেমিং, ই-কমার্স, টুর্নামেন্ট বা পোর্টফোলিও। বিকাশ, নগদ বা রকেটে ওয়ালেটে ফান্ড যোগ করুন, তারপর এক ট্যাপে কিনুন।</p><div class="acts"><a class="btn gold" href="#market">ওয়েবসাইট দেখুন</a><button class="btn ghost" id="heroFund">ওয়ালেটে টাকা যোগ করুন</button></div><div class="facts"><div><b>৩</b><span>পেমেন্ট মেথড</span></div><div><b>১০০%</b><span>প্রিমিয়াম ডিজাইন</span></div><div><b>২৪/৭</b><span>যোগাযোগ</span></div></div></div>
@@ -23,8 +23,8 @@
 
 <div class="shade" id="wal"><div class="sheet"><button class="x" data-close aria-label="Close">×</button><h2>আমার ওয়ালেট</h2>
 <form id="wLogin" class="stack" novalidate><label>আপনার ফোন নম্বর<input name="phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required></label><p class="err" id="wLErr"></p><button class="btn gold block">ওয়ালেট খুলুন</button></form>
-<div id="wMain" class="stack" hidden><div class="wal"><small id="wPhone"></small><b id="wBig">৳0</b></div><div class="tabs"><button class="on" data-t="add">Add Fund</button><button data-t="hist">লেনদেন</button></div>
+<div id="wMain" class="stack" hidden><div class="wal"><small>ওয়ালেট ব্যালেন্স</small><b id="wBig">৳0</b></div><div class="tabs"><button class="on" data-t="add">Add Fund</button><button data-t="hist">লেনদেন</button></div>
 <form id="wForm" class="stack" style="margin:0" novalidate><div class="pm" id="wPm"></div><div id="wPay"></div><div class="two"><label>পরিমাণ (৳)<input name="amt" type="number" inputmode="numeric" required></label><label>প্রেরক নম্বর<input name="sender" inputmode="numeric" placeholder="01XXXXXXXXX" required></label></div><label>TrxID<input name="trx" required autocapitalize="characters"></label><p class="err" id="wErr"></p><button class="btn gold block">ফান্ড রিকোয়েস্ট পাঠান</button></form>
 <div id="wHist" class="hist" hidden></div><button class="btn ghost sm" id="wOut" style="justify-self:center">অন্য নম্বর ব্যবহার করুন</button></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="core.js?v=5"></script><script src="store.js?v=5"></script></body></html>
+<script src="core.js?v=6"></script><script src="store.js?v=6"></script></body></html>

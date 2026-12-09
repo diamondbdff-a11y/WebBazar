@@ -28,7 +28,7 @@ function submitBuy(e){e.preventDefault();const f=e.target,p=normPhone(f.phone.va
  DB.d.orders.unshift(o);DB.save();phone=p;localStorage.setItem('wb_phone',p);bal();closeAll();
  DB.toast(o.status==='paid'?'পেমেন্ট সফল! আমরা শীঘ্রই যোগাযোগ করব।':'অর্ডার জমা হয়েছে। যাচাইয়ের পর কনফার্ম হবে।')}
 function walletView(){const on=!!phone;$('#wLogin').hidden=on;$('#wMain').hidden=!on;if(!on)return;
- const w=DB.wallet(phone);$('#wPhone').textContent=phone;$('#wBig').textContent=tk(w.bal);
+ const w=DB.wallet(phone);$('#wBig').textContent=tk(w.bal);
  addM=pm($('#wPm'),addM,0,false);payBox($('#wPay'),addM);
  const pend=DB.d.funds.filter(f=>f.phone===phone&&f.status==='pending').map(f=>({t:f.t,amt:f.amt,note:'যাচাই চলছে ('+METHODS[f.method].n+')',p:1}));
  const rows=[...pend,...w.tx];$('#wHist').innerHTML=rows.length?rows.map(r=>`<div><span>${esc(r.note)}<br><small class="muted">${fmtT(r.t)}</small></span><b class="${r.p?'':r.amt>0?'pl':'mi'}">${r.p?'':r.amt>0?'+':'−'}${tk(Math.abs(r.amt))}</b></div>`).join(''):'<p class="empty" style="padding:14px">এখনো কোনো লেনদেন নেই।</p>'}

@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const tk=n=>'৳'+Number(n||0).toLocaleString('en-US');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtT=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const METHODS={bkash:{n:'bKash',c:'#e2136e',img:'assets/bkash.png'},nagad:{n:'Nagad',c:'#f26522',img:'assets/nagad.png'},rocket:{n:'Rocket',c:'#8c3494',img:'assets/rocket.png'}};
+const METHODS={bkash:{n:'bKash',c:'#e2136e',img:'bkash.png?v=6'},nagad:{n:'Nagad',c:'#f26522',img:'nagad.png?v=6'},rocket:{n:'Rocket',c:'#8c3494',img:'rocket.png?v=6'}};
 const CATS=['Gaming','E-commerce','Tournament','Top-Up','Business','Portfolio'];
 const DB={k:'webbazar_v5',d:null,
  def:()=>({sites:[],orders:[],funds:[],wallets:{},ledger:[],
