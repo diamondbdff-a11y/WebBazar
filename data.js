@@ -15,5 +15,5 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const url=s=>{try{const u=new URL(s);return/^https?:$/.test(u.protocol)?u.href:"#";}catch{return"#";}};
 const taka=n=>"৳"+Number(n||0).toLocaleString("en-US");
 const hue=s=>[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
-function art(p){const h=hue(p.name);return`<div class="art" style="--h:${h}">${p.image?`<img src="${esc(url(p.image))}" alt="" onerror="this.remove()">`:""}<span class="tag">${esc(p.category)}</span><div class="win"><i></i><i></i><i></i><b>${esc(p.name)}</b></div></div>`;}
+function art(p){const h=hue(p.name),im=p.image||"",s=/^data:image\//.test(im)?im:url(im),has=s&&s!=="#";return`<div class="art${has?" has":""}" style="--h:${h}">${has?`<img src="${esc(s)}" alt="${esc(p.name)}" onerror="this.parentNode.classList.remove('has');this.remove()">`:""}<span class="tag">${esc(p.category)}</span><div class="win"><i></i><i></i><i></i><b>${esc(p.name)}</b><u></u><u></u></div></div>`;}
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}

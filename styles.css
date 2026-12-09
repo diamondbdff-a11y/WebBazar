@@ -69,3 +69,14 @@ footer{text-align:center;color:var(--mu);padding:24px;border-top:1px solid var(-
 .mock nav{display:flex;align-items:center;gap:14px;font-size:.78rem;color:var(--mu)}.mock nav b{color:var(--tx);margin-right:auto;font-size:1rem}.mock nav em{font-style:normal;background:var(--vio);color:#fff;border-radius:8px;padding:2px 10px}
 .mock h3{font:800 clamp(1.4rem,4vw,2rem)/1.15 Syne,sans-serif;margin:26px 0 18px;background:linear-gradient(120deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
 .blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.blocks u{height:56px;border-radius:10px;background:linear-gradient(135deg,#8b5cf655,#22d3ee33);border:1px solid var(--line);animation:pulse 2.6s ease-in-out infinite}.blocks u:nth-child(2){animation-delay:.4s}.blocks u:nth-child(3){animation-delay:.8s}
+
+[hidden]{display:none!important}
+.hero h1{font-size:clamp(1.9rem,5.6vw,3.3rem);text-wrap:balance;line-height:1.2}
+.art{height:176px;background:radial-gradient(circle at 80% 10%,hsl(calc(var(--h) + 40) 90% 55% / .55),transparent 55%),linear-gradient(145deg,hsl(var(--h) 60% 16%),hsl(calc(var(--h) + 40) 70% 30%))}
+.art .tag{background:#07060df0;border:1px solid #ffffff55;color:#fff;font-weight:600;padding:2px 12px}
+.win{width:80%;padding:12px 14px;background:#0a0818f2;border:1px solid #ffffff40;box-shadow:0 10px 30px #0008,0 0 24px hsl(var(--h) 90% 60% / .35)}
+.win b{font:700 1.15rem/1.3 "Hind Siliguri",sans-serif;color:#fff;margin:8px 0 10px;white-space:normal}
+.win u{display:block;height:6px;border-radius:4px;background:linear-gradient(90deg,hsl(var(--h) 90% 65%),transparent);margin-top:6px;width:80%}.win u+u{width:50%}
+.art.has .win{display:none}.art.has::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#0008)}.art.has .tag{z-index:3}
+.body h3{font-size:1.2rem;color:#fff}.body p{color:#d6d0ee;font-size:.98rem}.row small{color:#b9b3d4}
+.pvbox{display:flex;align-items:center;gap:12px}.pvbox img{width:110px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
