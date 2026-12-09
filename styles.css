@@ -64,4 +64,4 @@ footer{text-align:center;color:var(--mu);padding:26px;border-top:1px solid var(-
 .adm{display:block}.side{position:fixed;z-index:70;left:0;top:0;width:256px;transform:translateX(-105%);transition:transform .25s;box-shadow:12px 0 40px #000a}.side.open{transform:none}.bd.show{display:block;position:fixed;inset:0;z-index:65;background:#000a;backdrop-filter:blur(3px)}.atop h1{font-size:1.35rem}.atop .btn{padding:8px 12px}.tools input,.tools select{max-width:none}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 
-.price .old{color:var(--mu);font-size:.95rem;font-weight:600;text-decoration:line-through;margin-right:6px}
+.price .old{color:#ff4d4f;text-decoration-color:#ff4d4f;font-size:.95rem;font-weight:600;text-decoration:line-through;margin-right:6px}
