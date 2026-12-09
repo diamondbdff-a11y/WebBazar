@@ -80,3 +80,5 @@ footer{text-align:center;color:var(--mu);padding:24px;border-top:1px solid var(-
 .art.has .win{display:none}.art.has::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#0008)}.art.has .tag{z-index:3}
 .body h3{font-size:1.2rem;color:#fff}.body p{color:#d6d0ee;font-size:.98rem}.row small{color:#b9b3d4}
 .pvbox{display:flex;align-items:center;gap:12px}.pvbox img{width:110px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+
+.win b{font-size:1.3rem;font-weight:700;text-shadow:0 1px 8px #000}.art .tag{font-size:.85rem}.body h3{font-size:1.3rem}.body p{font-size:1rem;color:#e4dffa}
