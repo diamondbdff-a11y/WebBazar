@@ -1,6 +1,13 @@
 // Firebase চালু করতে নিচের null এর জায়গায় আপনার Firebase config বসান:
 // const WB_FIREBASE = {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."};
-const WB_FIREBASE = null;
+const WB_FIREBASE = {
+  apiKey: "AIzaSyBErItxQJRjuUdxe-xodQCyhmoLugpp7h8",
+  authDomain: "webbazar-e605f.firebaseapp.com",
+  projectId: "webbazar-e605f",
+  storageBucket: "webbazar-e605f.firebasestorage.app",
+  messagingSenderId: "158799463398",
+  appId: "1:158799463398:web:d12c127f4a78a5b6594c27"
+};
 const WB=(()=>{
  let fs=null;
  async function init(){if(!WB_FIREBASE||fs)return;const a=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),f=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");fs={f,db:f.getFirestore(a.initializeApp(WB_FIREBASE))};}
