@@ -8,7 +8,7 @@ const bal=()=>$('#wBal').textContent=tk(phone?DB.wallet(phone).bal:0);
 function render(){const q=$('#search').value.trim().toLowerCase();
  const l=DB.d.sites.filter(s=>(cat==='সব'||s.category===cat)&&(s.name+s.desc).toLowerCase().includes(q));
  $('#count').textContent=l.length?l.length+'টি ওয়েবসাইট':'';$('#empty').hidden=!!l.length;
- $('#grid').innerHTML=l.map(s=>`<article class="card"><div class="im">${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy">`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="price">${tk(s.price)}</div><div class="acts">${s.demo?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(s.demo)}">Live Demo</a>`:''}<button class="btn gold" data-buy="${s.id}">Buy Now</button></div></div></article>`).join('')}
+ $('#grid').innerHTML=l.map(s=>`<article class="card"><div class="im">${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy">`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="price">${s.oldPrice>s.price?`<s class="old">${tk(s.oldPrice)}</s> `:''}${tk(s.price)}</div><div class="acts">${s.demo?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(s.demo)}">Live Demo</a>`:''}<button class="btn gold" data-buy="${s.id}">Buy Now</button></div></div></article>`).join('')}
 const openM=id=>$(id).classList.add('show'),closeAll=()=>$$('.shade').forEach(s=>s.classList.remove('show'));
 function pm(el,sel,opts,wallet){el.innerHTML=(wallet?`<label style="--c:#f5c451"><input type="radio" name="pm" value="wallet"><span class="w">ওয়ালেট<br>${tk(phone?DB.wallet(phone).bal:0)}</span></label>`:'')+Object.entries(METHODS).filter(([k])=>S().pay[k].on).map(([k,m])=>`<label style="--c:${m.c}"><input type="radio" name="pm" value="${k}"><span><img src="${m.img}" alt="${m.n}"></span></label>`).join('');
  const r=$(`input[value="${sel}"]`,el)||$('input',el);if(r){r.checked=true}return r?r.value:''}
@@ -28,7 +28,7 @@ function submitBuy(e){e.preventDefault();const f=e.target,p=normPhone(f.phone.va
  DB.d.orders.unshift(o);DB.save();phone=p;localStorage.setItem('wb_phone',p);bal();closeAll();
  DB.toast(o.status==='paid'?'পেমেন্ট সফল! আমরা শীঘ্রই যোগাযোগ করব।':'অর্ডার জমা হয়েছে। যাচাইয়ের পর কনফার্ম হবে।')}
 function walletView(){const on=!!phone;$('#wLogin').hidden=on;$('#wMain').hidden=!on;if(!on)return;
- const w=DB.wallet(phone);$('#wBig').textContent=tk(w.bal);
+ const w=DB.wallet(phone);$('#wPhone').textContent=phone;$('#wBig').textContent=tk(w.bal);
  addM=pm($('#wPm'),addM,0,false);payBox($('#wPay'),addM);
  const pend=DB.d.funds.filter(f=>f.phone===phone&&f.status==='pending').map(f=>({t:f.t,amt:f.amt,note:'যাচাই চলছে ('+METHODS[f.method].n+')',p:1}));
  const rows=[...pend,...w.tx];$('#wHist').innerHTML=rows.length?rows.map(r=>`<div><span>${esc(r.note)}<br><small class="muted">${fmtT(r.t)}</small></span><b class="${r.p?'':r.amt>0?'pl':'mi'}">${r.p?'':r.amt>0?'+':'−'}${tk(Math.abs(r.amt))}</b></div>`).join(''):'<p class="empty" style="padding:14px">এখনো কোনো লেনদেন নেই।</p>'}
