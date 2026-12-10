@@ -5,7 +5,11 @@ function init(){$('#brand').textContent=S().name;
  $('#waL').href='https://wa.me/'+S().wa.replace(/\D/g,'');$('#tgL').href='https://t.me/'+S().tg.replace('@','');
  $('#cats').innerHTML=['সব',...CATS].map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c==='সব'?'সবগুলো':c}</button>`).join('');
  bal();render()}
-const bal=()=>{$('#wBal').textContent=tk(myBal());$('#wBtn .ad').textContent=DB.u?'Add Fund':'লগইন'};
+const bal=()=>{$('#wBal').textContent=tk(myBal());$('#wBtn .ad').textContent=DB.u?'Add Fund':'লগইন';$('#pBtn').hidden=!DB.u;if(DB.u)$('#pAv').src=DB.u.photo||'logo.svg'};
+const ST={pending:'যাচাই চলছে',paid:'পেমেন্ট সম্পন্ন',done:'সম্পন্ন',rejected:'বাতিল'};
+function profileView(){if(!DB.u)return;const u=DB.u,o=DB.d.orders.filter(x=>x.uid===u.uid);$('#pfAv').src=u.photo||'logo.svg';$('#pfName').textContent=u.name||'আমার অ্যাকাউন্ট';$('#pfMail').textContent=u.email;$('#pfBal').textContent=tk(myBal());$('#pfCnt').textContent=o.length;
+ if(document.activeElement!==$('#pfPhone'))$('#pfPhone').value=localStorage.getItem('wb_phone')||'';
+ $('#pfOrders').innerHTML=o.length?o.map(x=>`<div><span>${esc(x.site)}${x.kind==='zip'?' <small class="muted">(ZIP)</small>':''}<br><small class="muted">${fmtT(x.t)} · ${tk(x.price)}</small></span><span class="st ${esc(x.status)}">${ST[x.status]||esc(x.status)}</span></div>`).join(''):'<p class="empty" style="padding:14px">এখনো কোনো অর্ডার নেই।</p>'}
 function render(){const q=$('#search').value.trim().toLowerCase();
  const l=DB.d.sites.filter(s=>(cat==='সব'||s.category===cat)&&(s.name+s.desc).toLowerCase().includes(q));
  $('#count').textContent=l.length?l.length+'টি আইটেম':'';$('#empty').hidden=!!l.length;
@@ -71,7 +75,11 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#wBtn')||t.id==='heroFund'){pendingBuy=null;if(t.id==='heroFund')tab='add';walletView();openM('#wal');$('#nav').classList.remove('open')}
  if(t.matches('[data-close]')||t.classList.contains('shade'))closeAll();
  if(t.matches('.tabs button'))setTab(t.dataset.t);
- if(t.id==='wOut'){DB.logout().then(()=>{closeAll();bal();render()})}
+ if(t.closest('#pBtn')){profileView();openM('#prof')}
+ if(t.id==='pfSave'){const p=normPhone($('#pfPhone').value);if(!validPhone(p))return $('#pfErr').textContent='সঠিক ১১ ডিজিটের নম্বর দিন';$('#pfErr').textContent='';localStorage.setItem('wb_phone',p);DB.toast('প্রোফাইল সেভ হয়েছে')}
+ if(t.id==='pfWal'){closeAll();tab='add';walletView();openM('#wal')}
+ if(t.id==='pfFiles'){closeAll();openFiles()}
+ if(t.id==='wOut'||t.id==='pfOut'){DB.logout().then(()=>{closeAll();bal();render()})}
  if(t.closest('#nav a'))$('#nav').classList.remove('open')});
 document.addEventListener('change',e=>{if(e.target.name!=='pm')return;const v=e.target.value;
  if(e.target.closest('#buyPm')){buyM=v;syncBuy()}else{addM=v;payBox($('#wPay'),v)}});
@@ -79,5 +87,7 @@ $('#gBtn').onclick=async()=>{$('#wLErr').textContent='';try{await DB.login()}cat
 $('#hamb').onclick=()=>$('#nav').classList.toggle('open');$('#search').oninput=render;$('#buyForm').onsubmit=submitBuy;$('#wForm').onsubmit=submitFund;
 document.addEventListener('keydown',e=>e.key==='Escape'&&closeAll());
 addEventListener('storage',()=>{DB.load();bal();render()});
-DB.onAuth=u=>{bal();if(u&&pendingBuy){const id=pendingBuy;pendingBuy=null;closeAll();openBuy(id)}else if($('#wal').classList.contains('show'))walletView()};
-DB.onSync=()=>{init();if($('#wal').classList.contains('show'))walletView()};init();
+DB.onAuth=u=>{bal();if(u&&pendingBuy){const id=pendingBuy;pendingBuy=null;closeAll();openBuy(id)}
+ else if(u&&$('#wal').classList.contains('show')&&!$('#wLogin').hidden){closeAll();DB.toast('স্বাগতম, '+(u.name||u.email))}
+ else if($('#wal').classList.contains('show'))walletView()};
+DB.onSync=()=>{init();if($('#wal').classList.contains('show'))walletView();if($('#prof').classList.contains('show'))profileView()};init();
