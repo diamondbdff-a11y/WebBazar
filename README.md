@@ -1,6 +1,6 @@
 # WebBazar 2.0 — Marketplace + Admin Dashboard
 
-এটি একটি static front-end demo project। এতে দুটি আলাদা পেজ আছে:
+এটি একটি static front-end প্রজেক্ট (Firebase Firestore + Google Auth দিয়ে ডেটা সেভ হয়)। এতে দুটি আলাদা পেজ আছে:
 - `index.html` — Customer Marketplace
 - `admin.html` — Dark Admin Dashboard
 
@@ -19,6 +19,19 @@
 - `data.js` — sample listings ও shared browser storage helpers
 - `store.js` — homepage search/category/demo interactions
 - `admin.js` — dashboard CRUD, filter, modal ও demo navigation
+
+## Google (Gmail) লগইন ও ZIP বিক্রি — Firebase সেটআপ (একবারই করতে হবে)
+1. **Authentication → Sign-in method → Google** চালু করুন।
+2. **Authentication → Settings → Authorized domains**-এ আপনার সাইটের ডোমেইন (যেমন `xxxx.onrender.com`) যোগ করুন।
+3. **Firestore Database → Rules**-এ `firestore.rules` ফাইলের পুরো লেখা paste করে **Publish** করুন। (এটা না করলে লগইন/ডেটা কাজ করবে না।)
+4. অ্যাডমিন হলো `core.js`-এর `ADMIN_EMAILS`-এর Gmail (এখন `diamondbdff@gmail.com`)। বদলাতে হলে `core.js`, `firestore.rules`, `storage.rules` — তিন জায়গাতেই বদলান।
+5. ZIP সরাসরি আপলোড করতে চাইলে **Storage** চালু করে `storage.rules` publish করুন। Storage চালু না থাকলে অ্যাডমিন ফর্মে ZIP-এর Google Drive/Mega লিংক দিন — সেটাও শুধু ক্রেতা পাবে।
+
+### ZIP বিক্রি কীভাবে কাজ করে
+- Admin → Websites → Add → ধরন **ZIP ফাইল**। ডেমো ছবি দিন, ZIP আপলোড করুন (বা লিংক দিন)।
+- কাস্টমার শুধু ছবি দেখে; ফাইল বা লিংক পাবলিক ডেটাতে থাকে না।
+- ওয়ালেট দিয়ে কিনলে সাথে সাথে, bKash/Nagad/Rocket-এ কিনলে অ্যাডমিন Approve করলে Wallet → **আমার ফাইল** ট্যাবে Download বাটন আসে।
+- Refund করলে ডাউনলোডের অধিকার বাতিল হয়।
 
 ## প্রকাশের আগে অবশ্যই বদলাবেন
 - `index.html`-এর WhatsApp URL `8801XXXXXXXXX` এবং Telegram URL `yourtelegram` নিজের তথ্য দিয়ে বদলান।

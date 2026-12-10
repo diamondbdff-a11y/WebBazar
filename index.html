@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07060d"><link rel="icon" href="logo.svg" type="image/svg+xml"><title>WebBazar — প্রিমিয়াম ওয়েবসাইট মার্কেটপ্লেস</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="styles.css?v=6"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="styles.css?v=7"></head>
 <body><div class="aurora"></div>
 <header class="top"><a class="logo" href="#home" aria-label="WebBazar"><img class="lm" src="logo.svg" alt=""><span id="brand">WebBazar</span></a>
 <nav id="nav"><a href="#home">হোম</a><a href="#market">ওয়েবসাইট</a><a href="#how">কীভাবে কিনবেন</a><a href="#contact">যোগাযোগ</a></nav>
 <button class="wpill" id="wBtn" aria-label="ওয়ালেট খুলুন ও ফান্ড যোগ করুন"><span class="wl"><small>ওয়ালেট</small><b id="wBal">৳0</b></span><i><em>+</em><span class="ad">Add Fund</span></i></button>
 <button class="burger" id="hamb" aria-label="Menu">☰</button></header>
 <main>
-<section class="hero" id="home"><div><h1>আপনার ব্র্যান্ডের জন্য প্রিমিয়াম ওয়েবসাইট</h1><p>গেমিং, ই-কমার্স, টুর্নামেন্ট বা পোর্টফোলিও। বিকাশ, নগদ বা রকেটে ওয়ালেটে ফান্ড যোগ করুন, তারপর এক ট্যাপে কিনুন।</p><div class="acts"><a class="btn gold" href="#market">ওয়েবসাইট দেখুন</a><button class="btn ghost" id="heroFund">ওয়ালেটে টাকা যোগ করুন</button></div><div class="facts"><div><b>৩</b><span>পেমেন্ট মেথড</span></div><div><b>১০০%</b><span>প্রিমিয়াম ডিজাইন</span></div><div><b>২৪/৭</b><span>যোগাযোগ</span></div></div></div>
+<section class="hero" id="home"><div><h1>আপনার ব্র্যান্ডের জন্য প্রিমিয়াম ওয়েবসাইট</h1><p>গেমিং, ই-কমার্স, টুর্নামেন্ট বা পোর্টফোলিও। Google দিয়ে সাইন ইন করুন, বিকাশ, নগদ বা রকেটে ওয়ালেটে ফান্ড যোগ করুন, তারপর এক ট্যাপে কিনুন।</p><div class="acts"><a class="btn gold" href="#market">ওয়েবসাইট দেখুন</a><button class="btn ghost" id="heroFund">ওয়ালেটে টাকা যোগ করুন</button></div><div class="facts"><div><b>৩</b><span>পেমেন্ট মেথড</span></div><div><b>১০০%</b><span>প্রিমিয়াম ডিজাইন</span></div><div><b>২৪/৭</b><span>যোগাযোগ</span></div></div></div>
 <div class="stage" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>your-next-website.com</span></div><div class="mock"><nav><b>W.</b><span>Home</span><span>Services</span><em>Get Started</em></nav><h3>Build your<br>digital future.</h3><div class="blocks"><u></u><u></u><u></u></div></div></div></section>
 <section id="market"><h2>পছন্দের ওয়েবসাইট বেছে নিন</h2><div class="tools"><input id="search" placeholder="ওয়েবসাইট খুঁজুন"></div><div class="chips" id="cats"></div><p class="muted" id="count" style="margin-top:12px"></p><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>কোনো ওয়েবসাইট পাওয়া যায়নি। শীঘ্রই নতুন ডিজাইন যোগ হবে।</p></section>
 <section id="how"><h2>তিনটি ধাপে ওয়েবসাইট নিন</h2><ol class="steps"><li class="panel"><b>ওয়ালেটে ফান্ড যোগ করুন</b>বিকাশ, নগদ বা রকেটে Send Money করে TrxID দিন।</li><li class="panel"><b>অ্যাডমিন যাচাই করবে</b>যাচাই হলেই টাকা আপনার ওয়ালেটে যোগ হবে।</li><li class="panel"><b>এক ট্যাপে কিনুন</b>Buy Now চেপে ওয়ালেট ব্যালেন্স থেকে পেমেন্ট করুন।</li></ol></section>
@@ -22,9 +22,10 @@
 <p class="err" id="buyErr"></p><button class="btn gold block" type="submit" id="buyGo">অর্ডার নিশ্চিত করুন</button></form></div></div>
 
 <div class="shade" id="wal"><div class="sheet"><button class="x" data-close aria-label="Close">×</button><h2>আমার ওয়ালেট</h2>
-<form id="wLogin" class="stack" novalidate><label>আপনার ফোন নম্বর<input name="phone" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required></label><p class="err" id="wLErr"></p><button class="btn gold block">ওয়ালেট খুলুন</button></form>
-<div id="wMain" class="stack" hidden><div class="wal"><small>ওয়ালেট ব্যালেন্স</small><b id="wBig">৳0</b></div><div class="tabs"><button class="on" data-t="add">Add Fund</button><button data-t="hist">লেনদেন</button></div>
+<div id="wLogin" class="stack"><p class="muted" id="wLMsg"></p><button class="btn gold block" id="gBtn" type="button">Google দিয়ে সাইন ইন করুন</button><p class="err" id="wLErr"></p></div>
+<div id="wMain" class="stack" hidden><div class="usr"><img id="wAv" alt="" referrerpolicy="no-referrer"><div><b id="wName"></b><small id="wMail"></small></div><button class="btn ghost sm" id="wOut" type="button">সাইন আউট</button></div><div class="wal"><small>ওয়ালেট ব্যালেন্স</small><b id="wBig">৳0</b></div><div class="tabs"><button class="on" data-t="add">Add Fund</button><button data-t="hist">লেনদেন</button><button data-t="files">আমার ফাইল</button></div>
 <form id="wForm" class="stack" style="margin:0" novalidate><div class="pm" id="wPm"></div><div id="wPay"></div><div class="two"><label>পরিমাণ (৳)<input name="amt" type="number" inputmode="numeric" required></label><label>প্রেরক নম্বর<input name="sender" inputmode="numeric" placeholder="01XXXXXXXXX" required></label></div><label>TrxID<input name="trx" required autocapitalize="characters"></label><p class="err" id="wErr"></p><button class="btn gold block">ফান্ড রিকোয়েস্ট পাঠান</button></form>
-<div id="wHist" class="hist" hidden></div><button class="btn ghost sm" id="wOut" style="justify-self:center">অন্য নম্বর ব্যবহার করুন</button></div></div></div>
+<div id="wHist" class="hist" hidden></div><div id="wFiles" class="hist" hidden></div></div></div></div>
+<div class="shade" id="lb"><div class="lbox"><button class="x" data-close aria-label="Close">×</button><img id="lbImg" alt=""></div></div>
 <div class="toast" id="toast"></div>
-<script src="core.js?v=6"></script><script src="store.js?v=6"></script></body></html>
+<script src="core.js?v=7"></script><script src="store.js?v=7"></script></body></html>

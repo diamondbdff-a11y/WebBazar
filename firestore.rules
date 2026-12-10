@@ -1,0 +1,108 @@
+rules_version = '2';
+// Firebase Console → Firestore Database → Rules-এ এই পুরো ফাইল paste করে Publish করুন।
+// অ্যাডমিন ইমেইল বদলাতে হলে নিচের isAdmin() এবং core.js-এর ADMIN_EMAILS — দুই জায়গাতেই বদলান।
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['diamondbdff@gmail.com'];
+    }
+    function mine() { return signedIn() && resource.data.uid == request.auth.uid; }
+
+    function walletPath(u) { return /databases/$(database)/documents/wallets/$(u); }
+    function orderPath(o)  { return /databases/$(database)/documents/orders/$(o); }
+    function sitePrice(s)  { return get(/databases/$(database)/documents/sites/$(s)).data.price; }
+
+    // ওয়ালেট কেনা: একই ব্যাচে ওয়ালেট থেকে দাম কাটা হয়েছে এবং lastBuy == এই অর্ডার — এটাই প্রমাণ।
+    function debited(u, oid, price) {
+      return getAfter(walletPath(u)).data.lastBuy == oid
+        && getAfter(walletPath(u)).data.bal <= get(walletPath(u)).data.bal - price;
+    }
+
+    // সবাই দেখতে পারে
+    match /sites/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // ZIP ফাইলের ডেলিভারি তথ্য (লিংক/পাথ): শুধু অ্যাডমিন ও যে কিনেছে
+    match /deliveries/{siteId} {
+      allow read: if isAdmin()
+        || (signedIn() && exists(/databases/$(database)/documents/purchases/$(request.auth.uid + '_' + siteId)));
+      allow write: if isAdmin();
+    }
+
+    match /wallets/{wid} {
+      allow read: if isAdmin() || (signedIn() && wid == request.auth.uid);
+      allow create, delete: if isAdmin();
+      // কাস্টমার শুধু নিজের ব্যালেন্স কমাতে পারে (কেনার সময়)। বাড়াতে পারে না।
+      allow update: if isAdmin()
+        || (signedIn() && wid == request.auth.uid
+            && request.resource.data.uid == wid
+            && request.resource.data.bal < resource.data.bal
+            && request.resource.data.lastBuy is string);
+    }
+
+    match /orders/{oid} {
+      allow read: if isAdmin() || mine();
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.price == sitePrice(request.resource.data.siteId)
+            && (
+              (request.resource.data.status == 'pending'
+                && request.resource.data.method in ['bkash', 'nagad', 'rocket'])
+              ||
+              (request.resource.data.status == 'paid'
+                && request.resource.data.method == 'wallet'
+                && debited(request.auth.uid, oid, request.resource.data.price))
+            ));
+    }
+
+    match /funds/{fid} {
+      allow read: if isAdmin() || mine();
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'pending'
+            && request.resource.data.amt is number
+            && request.resource.data.amt > 0);
+    }
+
+    // কেনা ZIP-এর তালিকা। কাস্টমার শুধু ওয়ালেট-কেনার ব্যাচের সাথে তৈরি করতে পারে।
+    match /purchases/{pid} {
+      allow read: if isAdmin() || mine();
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && pid == request.auth.uid + '_' + request.resource.data.siteId
+            && !exists(orderPath(request.resource.data.orderId))
+            && getAfter(orderPath(request.resource.data.orderId)).data.siteId == request.resource.data.siteId
+            && getAfter(orderPath(request.resource.data.orderId)).data.method == 'wallet'
+            && debited(request.auth.uid, request.resource.data.orderId, sitePrice(request.resource.data.siteId)));
+    }
+
+    match /ledger/{lid} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.type == 'sale'
+            && request.resource.data.via == 'wallet'
+            && !exists(orderPath(request.resource.data.ref))
+            && getAfter(orderPath(request.resource.data.ref)).data.uid == request.auth.uid
+            && getAfter(orderPath(request.resource.data.ref)).data.price == request.resource.data.amt);
+    }
+
+    // একই TrxID দুইবার ব্যবহার ঠেকানোর তালিকা
+    match /trx/{tid} {
+      allow get: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

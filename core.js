@@ -1,62 +1,120 @@
-/* WebBazar core — shared data layer (localStorage). Replace with a real backend later. */
+/* WebBazar core — shared data layer.
+   Firebase (Firestore + Google Auth + Storage) is the source of truth; localStorage is only a cache. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tk=n=>'৳'+Number(n||0).toLocaleString('en-US');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtT=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtSz=b=>!b?'':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const METHODS={bkash:{n:'bKash',c:'#e2136e',img:'bkash.png?v=6'},nagad:{n:'Nagad',c:'#f26522',img:'nagad.png?v=6'},rocket:{n:'Rocket',c:'#8c3494',img:'rocket.png?v=6'}};
 const CATS=['Gaming','E-commerce','Tournament','Top-Up','Business','Portfolio'];
 const FB={apiKey:"AIzaSyBErItxQJRjuUdxe-xodQCyhmoLugpp7h8",authDomain:"webbazar-e605f.firebaseapp.com",projectId:"webbazar-e605f",storageBucket:"webbazar-e605f.firebasestorage.app",messagingSenderId:"158799463398",appId:"1:158799463398:web:d12c127f4a78a5b6594c27"};
-const DB={k:'webbazar_v5',d:null,fs:null,adm:false,onSync:null,_snap:{},_un:[],_ph:'',_wp:null,_cq:[],
- def:()=>({sites:[],orders:[],funds:[],wallets:{},ledger:[],
-  set:{name:'WebBazar',wa:'8801XXXXXXXXX',tg:'yourtelegram',pin:'1234',minFund:50,
+/* শুধু এই Gmail দিয়ে সাইন ইন করলে অ্যাডমিন প্যানেল খুলবে। বদলাতে হলে firestore.rules ও storage.rules-এও একই ইমেইল বদলাতে হবে। */
+const ADMIN_EMAILS=['diamondbdff@gmail.com'];
+const FBV='https://www.gstatic.com/firebasejs/10.12.0/';
+const PERSONAL=['orders','funds','ledger','purchases'];
+const ADM_PAGE=!!document.getElementById('lockF');
+const AUTH_ERR={'auth/unauthorized-domain':'এই ওয়েবসাইটের ডোমেইন Firebase → Authentication → Settings → Authorized domains-এ যোগ করা হয়নি।','auth/operation-not-allowed':'Firebase-এ Google সাইন-ইন চালু করা হয়নি (Authentication → Sign-in method → Google)।','auth/network-request-failed':'ইন্টারনেট সংযোগ চেক করুন।','auth/popup-blocked':'ব্রাউজার পপআপ ব্লক করেছে। পপআপ অনুমতি দিন।'};
+const authErr=e=>AUTH_ERR[e&&e.code]||('সাইন ইন হয়নি: '+((e&&(e.code||e.message))||'অজানা ত্রুটি'));
+const DB={k:ADM_PAGE?'webbazar_v6a':'webbazar_v6',d:null,fs:null,u:null,adm:ADM_PAGE,isAdmin:false,onSync:null,onAuth:null,_snap:{},_un:[],_cq:[],_st:null,
+ def:()=>({sites:[],orders:[],funds:[],wallets:{},ledger:[],purchases:[],owner:'',
+  set:{name:'WebBazar',wa:'8801XXXXXXXXX',tg:'yourtelegram',minFund:50,
    pay:{bkash:{num:'01XXXXXXXXX',type:'Personal',on:true},nagad:{num:'01XXXXXXXXX',type:'Personal',on:true},rocket:{num:'01XXXXXXXXXX',type:'Personal',on:true}}}}),
- load(){try{this.d=JSON.parse(localStorage.getItem(this.k))}catch(e){}
-  if(!this.d)this.d=this.def();const D=this.def();this.d.set={...D.set,...this.d.set,pay:{...D.set.pay,...(this.d.set.pay||{})}};return this.d},
+ load(){let d=null;try{d=JSON.parse(localStorage.getItem(this.k))}catch(e){}
+  if(!d&&this.adm)try{d=JSON.parse(localStorage.getItem('webbazar_v5'))}catch(e){} /* পুরনো ক্যাশ থেকে ডেটা হারাবে না */
+  const D=this.def();d={...D,...(d||{})};d.set={...D.set,...(d.set||{}),pay:{...D.set.pay,...((d.set||{}).pay||{})}};delete d.set.pin;
+  PERSONAL.forEach(c=>{if(!Array.isArray(d[c]))d[c]=[]});if(!Array.isArray(d.sites))d.sites=[];if(!d.wallets||typeof d.wallets!=='object')d.wallets={};
+  return this.d=d},
  cache(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}},
  save(){this.cache();this.push()},
- /* ---- Firebase Firestore sync (localStorage = cache/offline fallback) ---- */
- own(c){return this.adm||['orders','funds','ledger'].includes(c)},
- seed(){const m=a=>Object.fromEntries(a.map(x=>[x.id,JSON.stringify(x)]));this._snap={sites:m(this.d.sites),orders:m(this.d.orders),funds:m(this.d.funds),ledger:m(this.d.ledger),wallets:Object.fromEntries(Object.entries(this.d.wallets).map(([p,w])=>[p,JSON.stringify(w)]))}},
- push(){if(!this.fs)return;const{f,db}=this.fs,del=this.adm,fail=e=>{console.error(e);this.toast('সার্ভারে সেভ হয়নি: '+(e.code||e.message))};
-  const sync=(c,cur)=>{const old=this._snap[c]||(this._snap[c]={});for(const id in cur)if(old[id]!==cur[id]){old[id]=cur[id];f.setDoc(f.doc(db,c,id),JSON.parse(cur[id])).catch(fail)}
-   if(del)for(const id in old)if(!(id in cur)){delete old[id];f.deleteDoc(f.doc(db,c,id)).catch(fail)}};
+ /* ---------- sync ---------- */
+ own(c){return this.adm||['orders','funds'].includes(c)},
+ seed(){const m=a=>Object.fromEntries(a.map(x=>[x.id,JSON.stringify(x)]));this._snap={sites:m(this.d.sites),orders:m(this.d.orders),funds:m(this.d.funds),ledger:m(this.d.ledger),purchases:m(this.d.purchases),wallets:Object.fromEntries(Object.entries(this.d.wallets).map(([p,w])=>[p,JSON.stringify(w)]))}},
+ push(){if(!this.fs||!this.u)return;const{f,db}=this.fs,A=this.isAdmin;
+  const fail=(old,id)=>e=>{delete old[id];console.error(e);this.toast('সার্ভারে সেভ হয়নি: '+(e.code||e.message))};
   const map=a=>Object.fromEntries(a.map(x=>[x.id,JSON.stringify(x)]));
-  (this.adm?['sites','orders','funds','ledger']:['orders','funds','ledger']).forEach(c=>sync(c,map(this.d[c])));
-  const w={},sw=this._snap.wallets||{};for(const p in this.d.wallets){const x=this.d.wallets[p];if(!x.bal&&!(x.tx||[]).length&&!(p in sw))continue;w[p]=JSON.stringify(x)}sync('wallets',w);
-  if(this.adm){const s=JSON.stringify(this.d.set);if(this._snap.settings!==s){this._snap.settings=s;f.setDoc(f.doc(db,'settings','main'),JSON.parse(s)).catch(fail)}}},
+  const sync=(c,cur)=>{const old=this._snap[c]||(this._snap[c]={});
+   for(const id in cur)if(old[id]!==cur[id]){old[id]=cur[id];f.setDoc(f.doc(db,c,id),JSON.parse(cur[id])).catch(fail(old,id))}
+   if(A)for(const id in old)if(!(id in cur)){delete old[id];f.deleteDoc(f.doc(db,c,id)).catch(e=>console.error(e))}};
+  /* কাস্টমার শুধু নিজের pending order/fund পাঠায়; ওয়ালেট-পেমেন্ট আলাদা ব্যাচে (walletBuy) যায় */
+  (A?['sites','orders','funds','ledger','purchases']:['orders','funds']).forEach(c=>sync(c,map(this.d[c])));
+  if(A){const w={},sw=this._snap.wallets||{};for(const p in this.d.wallets){const x=this.d.wallets[p];if(!x.bal&&!(x.tx||[]).length&&!(p in sw))continue;w[p]=JSON.stringify(x)}sync('wallets',w);
+   const s=JSON.stringify(this.d.set);if(this._snap.settings!==s){this._snap.settings=s;f.setDoc(f.doc(db,'settings','main'),JSON.parse(s)).catch(e=>{this._snap.settings='';console.error(e);this.toast('সার্ভারে সেভ হয়নি: '+(e.code||e.message))})}}},
  apply(n,s){
-  if(n==='settings'){const m=s.docs.find(d=>d.id==='main');if(m){const D=this.def().set,v=m.data();this.d.set={...D,...v,pay:{...D.pay,...(v.pay||{})}};this._snap.settings=JSON.stringify(this.d.set)}}
+  if(n==='settings'){const m=s.docs.find(d=>d.id==='main');if(m){const D=this.def().set,v=m.data();delete v.pin;this.d.set={...D,...v,pay:{...D.pay,...(v.pay||{})}};this._snap.settings=JSON.stringify(this.d.set)}}
   else if(n==='wallets'){const o={},sn={};s.docs.forEach(d=>{o[d.id]=d.data();sn[d.id]=JSON.stringify(o[d.id])});const old=this._snap.wallets||{};for(const p in this.d.wallets)if(!(p in o)&&!(p in old))o[p]=this.d.wallets[p];this.d.wallets=o;this._snap.wallets=sn}
   else{const a=s.docs.map(d=>({...d.data(),id:d.id})),ids=new Set(a.map(x=>x.id)),old=this._snap[n]||{};
    const keep=this.own(n)?(this.d[n]||[]).filter(x=>!ids.has(x.id)&&!(x.id in old)):[];
    this.d[n]=[...a,...keep].sort((x,y)=>(y.t||y.created||0)-(x.t||x.created||0));this._snap[n]=Object.fromEntries(a.map(x=>[x.id,JSON.stringify(x)]))}
   this.cache()},
- async connect(){const U='https://www.gstatic.com/firebasejs/10.12.0/';
-  try{const[a,f]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-firestore.js')]);
-   const db=f.getFirestore(a.initializeApp(FB));this.fs={f,db};this.adm=!!document.getElementById('lockF');this.seed();
-   const names=this.adm?['sites','orders','funds','ledger','wallets','settings']:['sites','settings'];
-   const snaps=await Promise.all(names.map(n=>f.getDocs(f.collection(db,n))));
-   const hasLocal=['sites','orders','funds','ledger'].some(c=>this.d[c].length)||Object.keys(this.d.wallets).length;
-   if(this.adm&&hasLocal&&snaps.every(s=>s.empty)){this._snap={};[...this.d.orders,...this.d.funds].forEach(x=>x.trx&&x.status!=='rejected'&&this.claim(x.trx));this.push();this.toast('পুরনো ডেটা Firebase-এ আপলোড হয়েছে')}
-   else snaps.forEach((s,i)=>this.apply(names[i],s));
-   names.forEach(n=>f.onSnapshot(f.collection(db,n),s=>{this.apply(n,s);this.onSync&&this.onSync()},e=>console.error(e)));
-   if(!this.adm)this.sub();
-   const q=this._cq;this._cq=[];q.forEach(x=>this.claim(x));
-   this.push();this.onSync&&this.onSync()}catch(e){console.error(e)}
-  this._ok()},
- watch(p){this._ph=p||'';if(this.fs&&!this.adm&&this._wp!==this._ph)this.sub()},
- sub(){this._un.forEach(u=>u());this._un=[];this._wp=this._ph;const p=this._ph;if(!p)return;const{f,db}=this.fs,er=e=>console.error(e);
-  this._un.push(f.onSnapshot(f.doc(db,'wallets',p),s=>{if(s.exists()){this.d.wallets[p]=s.data();(this._snap.wallets=this._snap.wallets||{})[p]=JSON.stringify(s.data());this.cache();this.onSync&&this.onSync()}},er));
-  ['orders','funds'].forEach(c=>this._un.push(f.onSnapshot(f.query(f.collection(db,c),f.where('phone','==',p)),s=>{this.apply(c,s);this.onSync&&this.onSync()},er)))},
- claim(x){x=String(x).toUpperCase();if(!this.fs){this._cq.push(x);return}this.fs.f.setDoc(this.fs.f.doc(this.fs.db,'trx',x),{t:Date.now()}).catch(e=>console.error(e))},
- free(x){if(x&&this.fs)this.fs.f.deleteDoc(this.fs.f.doc(this.fs.db,'trx',String(x).toUpperCase())).catch(e=>console.error(e))},
- async trxTaken(x){x=x.toUpperCase();if(this.trxUsed(x))return true;if(!this.fs)return false;try{return(await this.fs.f.getDoc(this.fs.f.doc(this.fs.db,'trx',x))).exists()}catch(e){return false}},
- wallet(p){return this.d.wallets[p]||(this.d.wallets[p]={bal:0,tx:[]})},
+ async connect(){
+  try{const[a,f,A]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-firestore.js'),import(FBV+'firebase-auth.js')]);
+   const app=a.initializeApp(FB),db=f.getFirestore(app),auth=A.getAuth(app);this.fs={f,db,A,auth,app};this.seed();
+   /* ওয়েবসাইটের তালিকা ও সেটিং সবাই দেখতে পারে (লগইন ছাড়াই) */
+   ['sites','settings'].forEach(n=>f.onSnapshot(f.collection(db,n),s=>{this.apply(n,s);this.onSync&&this.onSync()},e=>console.error(e)));
+   A.onAuthStateChanged(auth,u=>this.setUser(u))}
+  catch(e){console.error(e);this._ok()}},
+ setUser(u){
+  this._un.forEach(x=>x());this._un=[];
+  this.u=u?{uid:u.uid,email:(u.email||'').toLowerCase(),name:u.displayName||'',photo:u.photoURL||'',verified:!!u.emailVerified}:null;
+  this.isAdmin=!!(this.u&&this.u.verified&&ADMIN_EMAILS.includes(this.u.email));
+  const who=this.u?this.u.uid:'';
+  /* অন্য কেউ সাইন ইন করলে আগের ব্যবহারকারীর ক্যাশ করা ডেটা মুছে ফেলা হয় */
+  if(this.adm?!this.isAdmin:(this.d.owner||'')!==who){PERSONAL.forEach(c=>{this.d[c]=[];this._snap[c]={}});this.d.wallets={};this._snap.wallets={}}
+  if(!this.adm)this.d.owner=who;
+  this.cache();
+  if(this.u){if(this.adm){if(this.isAdmin)this.subAdmin()}else this.subUser();const q=this._cq;this._cq=[];q.forEach(x=>this.claim(x));this.push()}
+  this.onAuth&&this.onAuth(this.u);this._ok();this.onSync&&this.onSync()},
+ subUser(){const{f,db}=this.fs,id=this.u.uid,er=e=>console.error(e),on=(q,fn)=>this._un.push(f.onSnapshot(q,fn,er));
+  on(f.doc(db,'wallets',id),s=>{if(s.exists()){this.d.wallets[id]=s.data();(this._snap.wallets=this._snap.wallets||{})[id]=JSON.stringify(s.data());this.cache();this.onSync&&this.onSync()}});
+  ['orders','funds','purchases'].forEach(c=>on(f.query(f.collection(db,c),f.where('uid','==',id)),s=>{this.apply(c,s);this.onSync&&this.onSync()}))},
+ async subAdmin(){const{f,db}=this.fs,all=['sites','orders','funds','ledger','wallets','purchases','settings'],live=['orders','funds','ledger','wallets','purchases'];
+  let snaps;try{snaps=await Promise.all(all.map(n=>f.getDocs(f.collection(db,n))))}catch(e){console.error(e);this.toast('অ্যাডমিন ডেটা লোড হয়নি: '+(e.code||e.message)+' — firestore.rules পাবলিশ করেছেন তো?');return}
+  const hasLocal=['sites','orders','funds','ledger'].some(c=>this.d[c].length)||Object.keys(this.d.wallets).length;
+  if(hasLocal&&snaps.every(s=>s.empty)){this._snap={};[...this.d.orders,...this.d.funds].forEach(x=>x.trx&&x.status!=='rejected'&&this.claim(x.trx));this.push();this.toast('পুরনো ডেটা Firebase-এ আপলোড হয়েছে')}
+  else snaps.forEach((s,i)=>this.apply(all[i],s));
+  live.forEach(n=>this._un.push(f.onSnapshot(f.collection(db,n),s=>{this.apply(n,s);this.onSync&&this.onSync()},e=>console.error(e))));
+  this.onSync&&this.onSync()},
+ async login(){if(!this.fs)throw{code:'auth/network-request-failed'};const{A,auth}=this.fs,p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await A.signInWithPopup(auth,p)}
+  catch(e){if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))return;
+   if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code))return A.signInWithRedirect(auth,p);throw e}},
+ async logout(){if(this.fs)await this.fs.A.signOut(this.fs.auth)},
+ /* ---------- trx duplicate guard ---------- */
+ claim(x){x=String(x).toUpperCase();if(!this.fs||!this.u){this._cq.push(x);return}this.fs.f.setDoc(this.fs.f.doc(this.fs.db,'trx',x),{t:Date.now(),uid:this.u.uid}).catch(e=>console.error(e))},
+ free(x){if(x&&this.fs&&this.isAdmin)this.fs.f.deleteDoc(this.fs.f.doc(this.fs.db,'trx',String(x).toUpperCase())).catch(e=>console.error(e))},
+ async trxTaken(x){x=x.toUpperCase();if(this.trxUsed(x))return true;if(!this.fs||!this.u)return false;try{return(await this.fs.f.getDoc(this.fs.f.doc(this.fs.db,'trx',x))).exists()}catch(e){return false}},
+ trxUsed(x){x=x.toUpperCase();return this.d.funds.some(f=>f.trx===x&&f.status!=='rejected')||this.d.orders.some(o=>o.trx===x&&o.status!=='rejected')},
+ /* ---------- wallet & ledger ---------- */
+ wallet(p){const w=this.d.wallets[p]||(this.d.wallets[p]={bal:0,tx:[]});if(!Array.isArray(w.tx))w.tx=[];return w},
  /* ledger types: topup (cash in, wallet liability) | sale (revenue; via direct|wallet) | expense | income | refund */
  led(type,amt,note,extra={}){this.d.ledger.unshift({id:uid(),t:Date.now(),type,amt:+amt,note,...extra})},
- walletTx(p,amt,note){const w=this.wallet(p);w.bal+=amt;w.tx.unshift({t:Date.now(),amt,note,bal:w.bal});if(w.tx.length>300)w.tx.length=300},
- trxUsed(x){x=x.toUpperCase();return this.d.funds.some(f=>f.trx===x&&f.status!=='rejected')||this.d.orders.some(o=>o.trx===x&&o.status!=='rejected')},
+ walletTx(p,amt,note,meta){const w=this.wallet(p);w.uid=p;if(meta&&meta.email)w.email=meta.email;if(meta&&meta.name)w.name=meta.name;w.bal+=amt;w.tx.unshift({t:Date.now(),amt,note,bal:w.bal});if(w.tx.length>300)w.tx.length=300},
+ /* ওয়ালেট থেকে কেনা: ওয়ালেট কমানো + অর্ডার + ledger (+ ZIP হলে purchase) — সব একসাথে, একটা ব্যাচে। */
+ async walletBuy(site,name,phone){
+  if(!this.fs||!this.u)throw new Error('আগে সাইন ইন করুন');
+  const{f,db}=this.fs,u=this.u,w=this.wallet(u.uid),price=+site.price,t=Date.now();
+  if(w.bal<price)throw new Error('ওয়ালেটে ব্যালেন্স কম। আগে Add Fund করুন।');
+  const zip=site.kind==='zip',o={id:uid(),t,uid:u.uid,email:u.email,siteId:site.id,site:site.name,price,name,phone,method:'wallet',status:'paid',kind:zip?'zip':'site'},
+   nb=w.bal-price,nw={...w,uid:u.uid,email:u.email,name:u.name,bal:nb,tx:[{t,amt:-price,note:'কেনা: '+site.name,bal:nb},...w.tx].slice(0,300),lastBuy:o.id},
+   lg={id:uid(),t,type:'sale',amt:price,note:site.name+' ('+name+')',via:'wallet',ref:o.id,uid:u.uid},
+   pu=zip?{id:u.uid+'_'+site.id,uid:u.uid,siteId:site.id,site:site.name,fileName:site.fileName||'',t,orderId:o.id}:null;
+  const b=f.writeBatch(db);b.set(f.doc(db,'wallets',u.uid),nw);b.set(f.doc(db,'orders',o.id),o);b.set(f.doc(db,'ledger',lg.id),lg);if(pu)b.set(f.doc(db,'purchases',pu.id),pu);
+  await b.commit();
+  this.d.wallets[u.uid]=nw;this.d.orders.unshift(o);this.d.ledger.unshift(lg);if(pu)this.d.purchases.unshift(pu);
+  const sn=(c,x)=>(this._snap[c]=this._snap[c]||{})[x.id]=JSON.stringify(x);sn('orders',o);sn('ledger',lg);if(pu)sn('purchases',pu);(this._snap.wallets=this._snap.wallets||{})[u.uid]=JSON.stringify(nw);
+  this.cache();return o},
+ /* ---------- ZIP files ---------- */
+ async storage(){if(!this._st){const S=await import(FBV+'firebase-storage.js');this._st={S,st:S.getStorage(this.fs.app)}}return this._st},
+ async upload(siteId,file,onP){const{S,st}=await this.storage(),path='zips/'+siteId+'/'+Date.now()+'-'+file.name.replace(/[^\w.\-]+/g,'_');
+  await new Promise((ok,no)=>{const t=S.uploadBytesResumable(S.ref(st,path),file);t.on('state_changed',s=>onP&&onP(s.bytesTransferred/s.totalBytes),no,ok)});return path},
+ async rmFile(path){try{const{S,st}=await this.storage();await S.deleteObject(S.ref(st,path))}catch(e){console.error(e)}},
+ async setDelivery(siteId,d){const{f,db}=this.fs,r=f.doc(db,'deliveries',siteId);let old=null;try{const s=await f.getDoc(r);old=s.exists()?s.data():null}catch(e){}
+  await f.setDoc(r,d);if(old&&old.kind==='storage'&&old.path&&old.path!==d.path)this.rmFile(old.path)},
+ async delDelivery(siteId){try{const{f,db}=this.fs,r=f.doc(db,'deliveries',siteId),s=await f.getDoc(r);if(s.exists()&&s.data().kind==='storage')await this.rmFile(s.data().path);await f.deleteDoc(r)}catch(e){console.error(e)}},
+ /* ক্রেতার জন্য ডাউনলোড লিংক — rules অনুযায়ী শুধু ক্রেতা ও অ্যাডমিন পাবে */
+ async fileUrl(siteId){const{f,db}=this.fs,s=await f.getDoc(f.doc(db,'deliveries',siteId));if(!s.exists())throw new Error('ফাইল পাওয়া যায়নি। অ্যাডমিনকে জানান।');const x=s.data();
+  if(x.kind==='link')return x.url;const{S,st}=await this.storage();return S.getDownloadURL(S.ref(st,x.path))},
  toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(this._t);this._t=setTimeout(()=>t.classList.remove('show'),2600)},
  img(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,720/i.width),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.78))};i.src=r.result};r.readAsDataURL(file)}};
 DB.ready=new Promise(r=>DB._ok=r);setTimeout(()=>DB._ok(),7000);

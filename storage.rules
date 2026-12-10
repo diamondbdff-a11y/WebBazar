@@ -1,0 +1,18 @@
+rules_version = '2';
+// Firebase Console → Storage → Rules-এ paste করে Publish করুন (ZIP ফাইল সরাসরি আপলোড করতে চাইলে)।
+// ফাইলের লিংক ব্যবহার করলে এটার দরকার নেই।
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['diamondbdff@gmail.com'];
+    }
+    match /zips/{siteId}/{file} {
+      allow read: if isAdmin()
+        || (request.auth != null
+            && firestore.exists(/databases/(default)/documents/purchases/$(request.auth.uid + '_' + siteId)));
+      allow write: if isAdmin();
+    }
+  }
+}
