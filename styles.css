@@ -78,3 +78,6 @@ footer{text-align:center;color:var(--mu);padding:26px;border-top:1px solid var(-
 .pcard{display:grid;justify-items:center;gap:2px;text-align:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#8b5cf622,#22d3ee11)}.pcard img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #f5c45188;margin-bottom:6px;background:var(--p2)}.pcard b{font-size:1.1rem}.pcard small{color:var(--mu)}
 .pstat{padding:12px;border:1px solid var(--line);border-radius:14px;background:#0b0916;text-align:center;display:grid}.pstat small{color:var(--mu)}.pstat b{font-size:1.3rem;color:var(--gold)}
 .top .wpill{margin-left:auto}@media(min-width:861px){.top nav{margin-left:auto}.top .wpill{margin-left:0}}
+
+/* v9: ফোনে ডেস্কটপ-লুক (viewport 1000px) — পপআপ ও টোস্ট বড় করে পড়ার উপযোগী রাখা */
+.ph .sheet{zoom:1.75;width:min(500px,52%)}.ph .toast{zoom:1.8}.ph .lbox{zoom:1.3}
