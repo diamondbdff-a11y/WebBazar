@@ -293,3 +293,45 @@ body.adm .bd.show{background:#000b}
   body.adm{grid-template-columns:250px minmax(0,1fr)}
   body.adm .am{padding:26px clamp(24px,3vw,54px) 60px}
 }
+
+
+/* v12: polished marketplace finish and true phone-first layout */
+body.sf{background-color:#02091f;background-image:radial-gradient(ellipse at 50% 18%,#0b2b7355 0,transparent 48%),radial-gradient(ellipse at 50% 78%,#071b4b55 0,transparent 52%)}
+body.sf .top{box-shadow:0 8px 28px #001a5544}
+body.sf .mnav{box-shadow:0 5px 22px #001a5544}
+body.sf .hero2{position:relative}
+body.sf .hero2:before{content:"";position:absolute;inset:8px 3vw;border-radius:26px;background:radial-gradient(ellipse at 78% 48%,#167bff25,transparent 45%);pointer-events:none}
+body.sf .hart{filter:drop-shadow(0 14px 28px #087bff35)}
+body.sf .ct{box-shadow:inset 0 1px 0 #ffffff12,0 8px 20px #000a2455}
+body.sf .tg{border-color:#ffc61a66}
+body.sf .card{box-shadow:0 10px 26px #00091f66,inset 0 1px 0 #ffffff12}
+body.sf .promo{box-shadow:0 0 42px #167bff55,inset 0 0 40px #0b1f7a}
+@media(max-width:860px){
+  body.sf .hero2{padding-top:20px;padding-bottom:12px}
+  body.sf .hero2:before{inset:6px 2vw}
+  body.sf .hcopy{position:relative;z-index:1}
+  body.sf .hart{margin-top:-4px;max-width:440px}
+  body.sf .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.sf .trust{margin-top:6px}
+  body.sf .tgrid{gap:5px}
+  body.sf .tg{min-width:0}
+  body.sf .tg b{font-size:.9rem}
+  body.sf .promo{border-radius:18px}
+}
+@media(max-width:420px){
+  body.sf .top{gap:8px}
+  body.sf .top .logo{max-width:calc(100% - 92px)}
+  body.sf .top .logo .lt small{font-size:.62rem}
+  body.sf .sbox{flex-basis:100%}
+  body.sf .hero2 .h1a{font-size:2rem}
+  body.sf .hero2 .h1b{font-size:2.35rem}
+  body.sf .hsub{font-size:.98rem}
+  body.sf .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  body.sf .ct{min-height:82px;padding:9px 3px;font-size:.78rem}
+  body.sf .ct .ci{font-size:1.5rem}
+  body.sf .tg{padding:6px 5px;gap:6px}
+  body.sf .tg .ti{font-size:1.4rem}
+  body.sf .tg b{font-size:.8rem}
+  body.sf .tg small{font-size:.68rem}
+  body.sf .promo .pt{min-width:120px}
+}
