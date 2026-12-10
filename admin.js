@@ -1,4 +1,4 @@
-const T={dashboard:['Dashboard','আয়-ব্যয় ও ওয়ালেটের সারসংক্ষেপ'],orders:['Orders','অর্ডার যাচাই ও ডেলিভারি'],funds:['Fund requests','ওয়ালেটে টাকা যোগের আবেদন'],wallets:['Wallets','কাস্টমারদের ব্যালেন্স'],ledger:['Ledger','সব লেনদেনের হিসাব'],sites:['Websites','লিস্টিং ম্যানেজ করুন'],settings:['Settings','পেমেন্ট নম্বর ও সাধারণ সেটিং']};
+const T={dashboard:['Dashboard','আয়-ব্যয় ও ওয়ালেটের সারসংক্ষেপ'],orders:['Orders','অর্ডার যাচাই ও ডেলিভারি'],funds:['Fund requests','ওয়ালেটে টাকা যোগের আবেদন'],wallets:['Wallets','কাস্টমারদের ব্যালেন্স'],ledger:['Ledger','সব লেনদেনের হিসাব'],sites:['Websites','লিস্টিং ম্যানেজ করুন'],ui:['Storefront','সাইটের হোমপেজের লেখা, ক্যাটাগরি, ব্যানার ও রং — সব এখান থেকে'],settings:['Settings','পেমেন্ট নম্বর ও সাধারণ সেটিং']};
 let view='dashboard',lf={type:'all',q:''},sq={q:'',c:'সব'},imgData='';
 const D=()=>DB.d,sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
 const mt=m=>METHODS[m]?`<span class="mi"><img src="${METHODS[m].img}" alt="">${METHODS[m].n}</span>`:'Wallet';
@@ -28,6 +28,17 @@ ledger(){const l=D().ledger.filter(x=>(lf.type==='all'||x.type===lf.type)&&(x.no
 sites(){const l=D().sites.filter(s=>(sq.c==='সব'||s.category===sq.c)&&(s.name+s.desc).toLowerCase().includes(sq.q));
  return`<div class="tools"><input id="sQ" placeholder="ওয়েবসাইট খুঁজুন" value="${esc(sq.q)}"><select id="sC"><option value="সব">সব ক্যাটাগরি</option>${CATS.map(c=>`<option ${c===sq.c?'selected':''}>${c}</option>`).join('')}</select></div>
  ${l.length?`<div class="grid">${l.map(s=>`<article class="card"><div class="im">${s.image?`<img src="${esc(s.image)}" alt="">`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}${s.kind==='zip'?`<span class="zbadge">ZIP${s.fileSize?' · '+fmtSz(s.fileSize):''}</span>`:''}</span><h3>${esc(s.name)}</h3><div class="price">${s.oldPrice>s.price?`<s class="old">${tk(s.oldPrice)}</s> `:''}${tk(s.price)}</div><div class="acts"><button class="btn ghost" data-a="sEdit" data-id="${s.id}">Edit</button><button class="btn danger" data-a="sDel" data-id="${s.id}">Delete</button></div></div></article>`).join('')}</div>`:`<div class="empty">এখনো কোনো ওয়েবসাইট নেই।<br><button class="btn gold" data-a="sAdd">প্রথম ওয়েবসাইট যোগ করুন</button></div>`}`},
+ui(){const U=D().set.ui,cs=D().set.cats,tr=U.trust||[],bl=U.bul||[];
+ const f=(k,l)=>`<label>${l}<input name="${k}" value="${esc(U[k])}"></label>`;
+ const row=c=>`<div class="crow" data-o="${esc(c.n)}"><input name="cn" value="${esc(c.n)}" placeholder="ক্যাটাগরির নাম"><select name="ci">${Object.keys(ICONS).map(k=>`<option ${k===c.i?'selected':''}>${k}</option>`).join('')}</select><button type="button" class="btn danger sm" data-a="cDel">×</button></div>`;
+ return`<form class="set" id="uiF" style="max-width:680px"><p class="muted">এখানে যা বদলাবেন, সেভ করলেই কাস্টমার সাইটে সাথে সাথে বদলে যাবে।</p>
+ <div class="pset"><h4>টপ বার ও হেডার</h4>${f('topbar','সবার উপরের বারের লেখা')}${f('tagline','লোগোর নিচের ছোট লেখা')}${f('searchPh','সার্চ বক্সের লেখা')}<p class="muted">সাইটের নাম বদলাতে Settings → মার্কেটপ্লেসের নাম।</p></div>
+ <div class="pset"><h4>হিরো (প্রথম বড় অংশ)</h4>${f('h1a','ছোট শিরোনাম (উপরের লাইন)')}<div class="two">${f('h1b','বড় শিরোনাম — সাদা অংশ')}${f('h1c','বড় শিরোনাম — সোনালি অংশ')}</div>${f('hsub','উপশিরোনাম')}${[0,1,2,3].map(i=>`<label>টিক পয়েন্ট ${i+1}<input name="b${i}" value="${esc(bl[i]||'')}"></label>`).join('')}${f('cta','বড় বোতামের লেখা')}${f('heroImg','হিরোর ছবির লিংক (ফাঁকা থাকলে ডিফল্ট ছবি)')}</div>
+ <div class="pset"><h4>ক্যাটাগরি (টাইল ও ফিল্টার)</h4>${f('catT','সেকশনের শিরোনাম')}<div id="cRows">${cs.map(row).join('')}</div><button type="button" class="btn ghost sm" data-a="cAdd">+ নতুন ক্যাটাগরি</button><p class="muted">নাম বদলালে আগের প্রোডাক্টগুলো নিজে থেকে নতুন নামে চলে যাবে। মুছে দিলে ওই ক্যাটাগরির প্রোডাক্টগুলো সাইটে "সবগুলো"-তে দেখা যাবে, ফিল্টারে নয়।</p></div>
+ <div class="pset"><h4>ট্রাস্ট স্ট্রিপ (৪টি)</h4>${[0,1,2,3].map(i=>`<div class="two"><label>শিরোনাম ${i+1}<input name="tt${i}" value="${esc((tr[i]||{}).t||'')}"></label><label>নিচের লেখা ${i+1}<input name="ts${i}" value="${esc((tr[i]||{}).s||'')}"></label></div>`).join('')}</div>
+ <div class="pset"><h4>প্রোডাক্ট সেকশন ও নিচের ব্যানার</h4>${f('gridT','প্রোডাক্ট সেকশনের শিরোনাম')}${f('pTitle','ব্যানারের বড় লেখা')}${f('pSub','ব্যানারের ছোট লেখা')}${f('pBtn','ব্যানারের বোতাম')}</div>
+ <div class="pset"><h4>রং</h4><div class="two"><label>সোনালি (বোতাম/হাইলাইট)<input type="color" name="c2" value="${esc(U.c2)}"></label><label>নীল (গ্লো/বর্ডার)<input type="color" name="c1" value="${esc(U.c1)}"></label></div></div>
+ <button class="btn gold">সেভ করুন</button><button type="button" class="btn ghost" data-a="uiReset">ডিফল্টে ফিরুন</button></form>`},
 settings(){const s=D().set;return`<form class="set" id="setF"><label>মার্কেটপ্লেসের নাম<input name="name" value="${esc(s.name)}"></label><div class="two"><label>WhatsApp (কোডসহ)<input name="wa" value="${esc(s.wa)}"></label><label>Telegram<input name="tg" value="${esc(s.tg)}"></label></div><label>সর্বনিম্ন Add Fund (৳)<input name="minFund" type="number" value="${s.minFund}"></label><p class="muted">অ্যাডমিন অ্যাক্সেস: ${ADMIN_EMAILS.map(esc).join(', ')} (Google সাইন ইন)</p>
  ${Object.entries(METHODS).map(([k,m])=>`<div class="pset"><h4><img src="${m.img}" alt="">${m.n}</h4><div class="two"><label>নম্বর<input name="${k}n" value="${esc(s.pay[k].num)}"></label><label>টাইপ<select name="${k}t">${['Personal','Agent','Merchant'].map(t=>`<option ${t===s.pay[k].type?'selected':''}>${t}</option>`).join('')}</select></label></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="${k}o" style="width:auto" ${s.pay[k].on?'checked':''}> কাস্টমারকে দেখান</label></div>`).join('')}
  <button class="btn gold">Save settings</button><div class="acts"><button type="button" class="btn ghost" data-a="bk">Backup (JSON)</button><label class="btn ghost" style="cursor:pointer">Restore<input type="file" id="rs" accept=".json" hidden></label></div></form>`}};
@@ -53,6 +64,9 @@ function siteForm(id){const s=D().sites.find(x=>x.id===id)||{},kind0=s.kind||'si
  $('#kd').onchange=e=>{const z=e.target.value==='zip';$('#zbox').hidden=!z;$('#dbox').hidden=z};
  $('#fi').onchange=e=>e.target.files[0]&&DB.img(e.target.files[0],d=>{imgData=d;$('#pv').src=d;$('#pv').hidden=false})}
 const A={
+cAdd(){$('#cRows').insertAdjacentHTML('beforeend',`<div class="crow" data-o=""><input name="cn" placeholder="ক্যাটাগরির নাম"><select name="ci">${Object.keys(ICONS).map(k=>`<option>${k}</option>`).join('')}</select><button type="button" class="btn danger sm" data-a="cDel">×</button></div>`)},
+cDel(_,el){el.closest('.crow').remove()},
+uiReset(){if(!confirm('হোমপেজের সব লেখা, ক্যাটাগরি ও রং ডিফল্টে ফিরবে। নিশ্চিত?'))return;const d=DB.def().set;D().set.ui=d.ui;D().set.cats=d.cats;DB.syncCats();DB.save();draw();DB.toast('ডিফল্টে ফিরেছে')},
 sAdd:()=>siteForm(),sEdit:id=>siteForm(id),sDel:id=>{if(confirm('মুছবেন?')){const z=(D().sites.find(s=>s.id===id)||{}).kind==='zip';D().sites=D().sites.filter(s=>s.id!==id);if(z)DB.delDelivery(id);DB.save();draw()}},
 oOk(id){const o=D().orders.find(x=>x.id===id);o.status='paid';DB.led('sale',o.price,o.site+' ('+o.name+')',{via:'direct',ref:id});let m='অর্ডার অনুমোদিত';
  if(o.kind==='zip'){if(o.uid){const sx=D().sites.find(x=>x.id===o.siteId)||{},pid=o.uid+'_'+o.siteId;if(!D().purchases.some(p=>p.id===pid))D().purchases.unshift({id:pid,uid:o.uid,siteId:o.siteId,site:o.site,fileName:sx.fileName||'',t:Date.now(),orderId:id});m='অনুমোদিত — ক্রেতা এখন ফাইল ডাউনলোড করতে পারবে'}else m='অনুমোদিত, কিন্তু পুরনো অর্ডারে ইউজার নেই — ফাইল হাতে পাঠান'}
@@ -68,13 +82,21 @@ csv(){const r=[['Date','Type','Via','Note','Amount'],...D().ledger.map(x=>[new D
 bk(){dl('webbazar-backup.json',JSON.stringify(D()),'application/json')}};
 function dl(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:t}));a.download=n;a.click()}
 document.addEventListener('click',e=>{const t=e.target,a=t.closest('[data-a]');
- if(a){A[a.dataset.a](a.dataset.id);return}
+ if(a){A[a.dataset.a](a.dataset.id,a);return}
  if(t.closest('.nav-b[data-v]'))go(t.closest('.nav-b').dataset.v);
  if(t.matches('[data-close]')||t.classList.contains('shade'))shut()});
 document.addEventListener('input',e=>{const t=e.target,k=()=>{const p=t.selectionStart;draw();const n=$('#'+t.id);n&&(n.focus(),n.setSelectionRange(p,p))};
  if(t.id==='lQ'){lf.q=t.value.toLowerCase();k()}if(t.id==='sQ'){sq.q=t.value.toLowerCase();k()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='lType'){lf.type=t.value;draw()}if(t.id==='sC'){sq.c=t.value;draw()}
  if(t.id==='rs'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.sites||!d.set)throw 0;if(confirm('বর্তমান ডেটা বদলে যাবে। চালিয়ে যান?')){DB.d=d;DB.save();DB.load();draw();DB.toast('Restore সম্পন্ন')}}catch(x){DB.toast('ফাইলটি সঠিক নয়')}};r.readAsText(t.files[0])}});
+document.addEventListener('submit',e=>{if(e.target.id!=='uiF')return;e.preventDefault();const f=e.target,s=D().set,g=k=>f[k].value.trim(),ui={...s.ui};
+ ['topbar','tagline','searchPh','h1a','h1b','h1c','hsub','cta','heroImg','catT','gridT','pTitle','pSub','pBtn'].forEach(k=>ui[k]=g(k));
+ if(ui.heroImg&&!/^https?:\/\//i.test(ui.heroImg))return DB.toast('ছবির লিংক http:// বা https:// দিয়ে শুরু হতে হবে');
+ ui.bul=[0,1,2,3].map(i=>g('b'+i)).filter(Boolean);ui.trust=[0,1,2,3].map(i=>({t:g('tt'+i),s:g('ts'+i)}));ui.c1=f.c1.value;ui.c2=f.c2.value;
+ const rows=$$('#uiF .crow').map(r=>({n:$('[name=cn]',r).value.trim(),i:$('[name=ci]',r).value,o:r.dataset.o})).filter(c=>c.n);
+ if(!rows.length)return DB.toast('অন্তত একটা ক্যাটাগরি রাখুন');
+ const ren={};rows.forEach(c=>{if(c.o&&c.o!==c.n)ren[c.o]=c.n});if(Object.keys(ren).length)D().sites.forEach(x=>{if(ren[x.category])x.category=ren[x.category]});
+ s.cats=rows.map(({n,i})=>({n,i}));s.ui=ui;DB.syncCats();DB.save();DB.toast('সংরক্ষিত — সাইটে এখনই দেখা যাবে');draw()});
 document.addEventListener('submit',e=>{if(e.target.id!=='setF')return;e.preventDefault();const f=e.target,s=D().set;
  Object.assign(s,{name:f.name.value,wa:f.wa.value,tg:f.tg.value,minFund:+f.minFund.value||50});
  for(const k in METHODS)s.pay[k]={num:f[k+'n'].value.trim(),type:f[k+'t'].value,on:f[k+'o'].checked};DB.save();DB.toast('সেটিং সংরক্ষিত')});

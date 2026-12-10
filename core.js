@@ -7,7 +7,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtT=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtSz=b=>!b?'':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const METHODS={bkash:{n:'bKash',c:'#e2136e',img:'bkash.png?v=6'},nagad:{n:'Nagad',c:'#f26522',img:'nagad.png?v=6'},rocket:{n:'Rocket',c:'#8c3494',img:'rocket.png?v=6'}};
-const CATS=['Gaming','E-commerce','Tournament','Top-Up','Business','Portfolio'];
+const CATS=['Gaming','E-commerce','Tournament','Top-Up','Business','Portfolio'],CATICON={};
+const ICONS={"globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18\"/>", "code": "<path d=\"M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14\"/>", "doc": "<path d=\"M7 3h7l4 4v14H7z\"/><path d=\"M14 3v4h4M10 12h5M10 16h5\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"M4 18l5-5 4 4 3-3 4 4\"/>", "gamepad": "<rect x=\"2.5\" y=\"8\" width=\"19\" height=\"9\" rx=\"4.5\"/><path d=\"M7.5 10.5v4M5.5 12.5h4\"/><circle cx=\"15.5\" cy=\"11.5\" r=\".8\"/><circle cx=\"18\" cy=\"13.5\" r=\".8\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/>", "play": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M10 9l5 3-5 3z\"/>", "cube": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/>", "bolt": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "shield": "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M8.5 12l2.5 2.5L16 9.5\"/>", "headset": "<path d=\"M4 14v-2a8 8 0 0 1 16 0v2\"/><rect x=\"3\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"17\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><path d=\"M19 20c0 1.5-2 2-5 2\"/>", "thumb": "<path d=\"M7 11v9H4v-9zM7 11l4-8c2 0 3 1.5 2.5 3.5L13 9h6a2 2 0 0 1 2 2.4l-1.2 6A2 2 0 0 1 17.8 19H7\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h11L21 7H6\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "trophy": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4v4h-4z\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/>", "gift": "<rect x=\"3\" y=\"9\" width=\"18\" height=\"12\" rx=\"1.5\"/><path d=\"M12 9v12M3 13h18M12 9c-3 0-5-1-5-3a2 2 0 0 1 3.5-1.2L12 9zM12 9c3 0 5-1 5-3a2 2 0 0 0-3.5-1.2z\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>"};
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]||ICONS.grid}</svg>`;
 const FB={apiKey:"AIzaSyBErItxQJRjuUdxe-xodQCyhmoLugpp7h8",authDomain:"webbazar-e605f.firebaseapp.com",projectId:"webbazar-e605f",storageBucket:"webbazar-e605f.firebasestorage.app",messagingSenderId:"158799463398",appId:"1:158799463398:web:d12c127f4a78a5b6594c27"};
 /* শুধু এই Gmail দিয়ে সাইন ইন করলে অ্যাডমিন প্যানেল খুলবে। বদলাতে হলে firestore.rules ও storage.rules-এও একই ইমেইল বদলাতে হবে। */
 const ADMIN_EMAILS=['diamondbdff@gmail.com'];
@@ -19,12 +21,16 @@ const authErr=e=>AUTH_ERR[e&&e.code]||('সাইন ইন হয়নি: '+(
 const DB={k:ADM_PAGE?'webbazar_v6a':'webbazar_v6',d:null,fs:null,u:null,adm:ADM_PAGE,isAdmin:false,onSync:null,onAuth:null,_snap:{},_un:[],_cq:[],_st:null,
  def:()=>({sites:[],orders:[],funds:[],wallets:{},ledger:[],purchases:[],owner:'',
   set:{name:'WebBazar',wa:'8801XXXXXXXXX',tg:'yourtelegram',minFund:50,
+   cats:[{n:'Gaming',i:'gamepad'},{n:'E-commerce',i:'cart'},{n:'Tournament',i:'trophy'},{n:'Top-Up',i:'bolt'},{n:'Business',i:'cube'},{n:'Portfolio',i:'image'}],
+   ui:{topbar:'প্রিমিয়াম ডিজিটাল প্রোডাক্ট • ইনস্ট্যান্ট ডাউনলোড • ২৪/৭ সাপোর্ট',tagline:'কিনুন • ডাউনলোড • এগিয়ে যান',searchPh:'প্রোডাক্ট খুঁজুন...',h1a:'আপনার #১',h1b:'ডিজিটাল',h1c:'মার্কেটপ্লেস',hsub:'প্রিমিয়াম ওয়েবসাইট, ZIP ফাইল ও আরও অনেক কিছু — সেরা দামে!',bul:['ইনস্ট্যান্ট ডেলিভারি','১০০% নিরাপদ','সাশ্রয়ী দাম','২৪/৭ সাপোর্ট'],cta:'এখনই কিনুন',heroImg:'',trust:[{t:'ইনস্ট্যান্ট ডেলিভারি',s:'দ্রুত ফাইল পান'},{t:'১০০% নিরাপদ',s:'সুরক্ষিত ও বিশ্বস্ত'},{t:'২৪/৭ সাপোর্ট',s:'সবসময় পাশে'},{t:'সেরা দাম',s:'নিশ্চিন্তে কিনুন'}],catT:'আমাদের ক্যাটাগরি',gridT:'সেরা বিক্রিত প্রোডাক্ট',pTitle:'স্মার্টভাবে কিনুন, বেশি সাশ্রয় করুন!',pSub:'আপনার বিশ্বস্ত ডিজিটাল স্টোর',pBtn:'কেনাকাটা শুরু করুন',c1:'#2f7bff',c2:'#ffc61a'},
    pay:{bkash:{num:'01XXXXXXXXX',type:'Personal',on:true},nagad:{num:'01XXXXXXXXX',type:'Personal',on:true},rocket:{num:'01XXXXXXXXXX',type:'Personal',on:true}}}}),
  load(){let d=null;try{d=JSON.parse(localStorage.getItem(this.k))}catch(e){}
   if(!d&&this.adm)try{d=JSON.parse(localStorage.getItem('webbazar_v5'))}catch(e){} /* পুরনো ক্যাশ থেকে ডেটা হারাবে না */
-  const D=this.def();d={...D,...(d||{})};d.set={...D.set,...(d.set||{}),pay:{...D.set.pay,...((d.set||{}).pay||{})}};delete d.set.pin;
+  const D=this.def();d={...D,...(d||{})};d.set=this.mergeSet(d.set);
   PERSONAL.forEach(c=>{if(!Array.isArray(d[c]))d[c]=[]});if(!Array.isArray(d.sites))d.sites=[];if(!d.wallets||typeof d.wallets!=='object')d.wallets={};
-  return this.d=d},
+  this.d=d;this.syncCats();return d},
+ mergeSet(v){const D=this.def().set;v=v||{};const s={...D,...v,pay:{...D.pay,...(v.pay||{})},ui:{...D.ui,...(v.ui||{})},cats:(Array.isArray(v.cats)&&v.cats.length)?v.cats:D.cats};delete s.pin;return s},
+ syncCats(){const c=(this.d.set.cats||[]).filter(x=>x&&x.n);CATS.length=0;c.forEach(x=>{CATS.push(x.n);CATICON[x.n]=x.i})},
  cache(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}},
  save(){this.cache();this.push()},
  /* ---------- sync ---------- */
@@ -41,7 +47,7 @@ const DB={k:ADM_PAGE?'webbazar_v6a':'webbazar_v6',d:null,fs:null,u:null,adm:ADM_
   if(A){const w={},sw=this._snap.wallets||{};for(const p in this.d.wallets){const x=this.d.wallets[p];if(!x.bal&&!(x.tx||[]).length&&!(p in sw))continue;w[p]=JSON.stringify(x)}sync('wallets',w);
    const s=JSON.stringify(this.d.set);if(this._snap.settings!==s){this._snap.settings=s;f.setDoc(f.doc(db,'settings','main'),JSON.parse(s)).catch(e=>{this._snap.settings='';console.error(e);this.toast('সার্ভারে সেভ হয়নি: '+(e.code||e.message))})}}},
  apply(n,s){
-  if(n==='settings'){const m=s.docs.find(d=>d.id==='main');if(m){const D=this.def().set,v=m.data();delete v.pin;this.d.set={...D,...v,pay:{...D.pay,...(v.pay||{})}};this._snap.settings=JSON.stringify(this.d.set)}}
+  if(n==='settings'){const m=s.docs.find(d=>d.id==='main');if(m){this.d.set=this.mergeSet(m.data());this.syncCats();this._snap.settings=JSON.stringify(this.d.set)}}
   else if(n==='wallets'){const o={},sn={};s.docs.forEach(d=>{o[d.id]=d.data();sn[d.id]=JSON.stringify(o[d.id])});const old=this._snap.wallets||{};for(const p in this.d.wallets)if(!(p in o)&&!(p in old))o[p]=this.d.wallets[p];this.d.wallets=o;this._snap.wallets=sn}
   else{const a=s.docs.map(d=>({...d.data(),id:d.id})),ids=new Set(a.map(x=>x.id)),old=this._snap[n]||{};
    const keep=this.own(n)?(this.d[n]||[]).filter(x=>!ids.has(x.id)&&!(x.id in old)):[];

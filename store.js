@@ -1,21 +1,46 @@
 let cat='সব',cur=null,buyM='bkash',addM='bkash',tab='add',pendingBuy=null;
 const S=()=>DB.d.set,ME=()=>DB.u?DB.u.uid:'',myBal=()=>DB.u?DB.wallet(DB.u.uid).bal:0;
 const bought=id=>DB.d.purchases.some(p=>p.siteId===id);
-function init(){$('#brand').textContent=S().name;
- $('#waL').href='https://wa.me/'+S().wa.replace(/\D/g,'');$('#tgL').href='https://t.me/'+S().tg.replace('@','');
- $('#cats').innerHTML=['সব',...CATS].map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c==='সব'?'সবগুলো':c}</button>`).join('');
- bal();render()}
-const bal=()=>{$('#wBal').textContent=tk(myBal());$('#wBtn .ad').textContent=DB.u?'Add Fund':'লগইন';$('#pBtn').hidden=!DB.u;if(DB.u)$('#pAv').src=DB.u.photo||'logo.svg'};
+let sortM='all',heroKey=null;
+const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}},setT=(sel,t)=>{const el=$(sel);if(el.textContent!==t)el.textContent=t};
+const okHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+const HERO_SVG=`<svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#0b2a8a"/></linearGradient><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><radialGradient id="hl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#38c6ff" stop-opacity=".6"/><stop offset="1" stop-color="#38c6ff" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="290" cy="335" rx="240" ry="40" fill="url(#hl)"/><ellipse cx="290" cy="330" rx="195" ry="26" fill="none" stroke="#38c6ff" stroke-opacity=".65" stroke-width="2"/>
+<g class="fl"><path d="M170 118h240a10 10 0 0 1 10 10v142H160V128a10 10 0 0 1 10-10z" fill="#0a1a4f" stroke="#7fb0ff" stroke-width="3"/><rect x="178" y="128" width="224" height="132" rx="4" fill="url(#hs)"/><g transform="translate(240 148) scale(3.6)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></g><path d="M138 270h304l22 32H116z" fill="#16286b" stroke="#7fb0ff" stroke-width="3"/><rect x="250" y="283" width="80" height="6" rx="3" fill="#7fb0ff" opacity=".6"/></g>
+<g class="fl f2"><path d="M330 92L322 50L346 68L372 38L398 68L422 50L414 92Z" fill="url(#hg)" stroke="#fff3b0" stroke-width="2" stroke-linejoin="round"/><rect x="330" y="92" width="84" height="12" rx="3" fill="#f59e0b"/><circle cx="322" cy="47" r="5" fill="#ffe27a"/><circle cx="372" cy="34" r="5" fill="#ffe27a"/><circle cx="422" cy="47" r="5" fill="#ffe27a"/></g>
+<g transform="translate(486 84) rotate(40)"><g class="fl f3"><path d="M0 -52c18 14 22 42 14 72h-28c-8-30-4-58 14-72z" fill="#eaf2ff" stroke="#9cc0ff" stroke-width="2"/><circle cx="0" cy="-14" r="9" fill="#38c6ff" stroke="#0b2a8a" stroke-width="3"/><path d="M-14 12l-17 21 17-5zM14 12l17 21-17-5z" fill="#ef4444"/><path d="M-9 22c0 18 9 36 9 36s9-18 9-36z" fill="url(#hg)"/></g></g>
+<g class="fl f4"><path d="M428 336a28 28 0 0 1 4-56 38 38 0 0 1 72-8 32 32 0 0 1 4 64z" fill="#0f2a8f" stroke="#7fb0ff" stroke-width="3"/><path d="M468 290v36m-15-15l15 15 15-15" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<g transform="translate(66 248) rotate(-8)"><g class="fl f2"><rect width="76" height="94" rx="8" fill="#fff"/><path d="M0 8a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v18H0z" fill="#ef4444"/><text x="38" y="19" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="14" fill="#fff">ZIP</text><rect x="12" y="42" width="52" height="6" rx="3" fill="#cbd5e1"/><rect x="12" y="56" width="38" height="6" rx="3" fill="#cbd5e1"/><rect x="12" y="70" width="46" height="6" rx="3" fill="#cbd5e1"/></g></g>
+<g transform="translate(86 104) rotate(-10)"><g class="fl f3"><rect width="66" height="52" rx="12" fill="#7c3aed" stroke="#c4b5fd" stroke-width="2"/><text x="33" y="35" text-anchor="middle" font-family="monospace" font-weight="800" font-size="22" fill="#fff">&lt;/&gt;</text></g></g>
+<path class="tw" d="M262 58l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe27a"/><path class="tw" d="M520 190l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#38c6ff"/><path class="tw" d="M60 190l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#38c6ff"/><path class="tw" d="M300 372l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#ffe27a"/></svg>`;
+function init(){const U=S().ui,tr=['bolt','shield','headset','thumb'];
+ setT('#brand',S().name);setT('#tagline',U.tagline);setT('#tbText',U.topbar);$('#search').placeholder=U.searchPh;
+ $('#waL').href='https://wa.me/'+S().wa.replace(/\D/g,'');$('#tgL').href='https://t.me/'+S().tg.replace('@','');$('#supL').href='https://wa.me/'+S().wa.replace(/\D/g,'');setT('#foot','© 2026 '+S().name);
+ const b=document.body.style;b.setProperty('--blue',okHex(U.c1)?U.c1:'#2f7bff');b.setProperty('--gold',okHex(U.c2)?U.c2:'#ffc61a');
+ setT('#h1a',U.h1a);setT('#h1b',U.h1b);setT('#h1c',U.h1c);setT('#hsub',U.hsub);setT('#hcta',U.cta);setH($('#hbul'),(U.bul||[]).map(x=>`<li>${esc(x)}</li>`).join(''));
+ const hk=U.heroImg||'';if(heroKey!==hk){heroKey=hk;$('#hart').innerHTML=hk?`<img src="${esc(hk)}" alt="">`:HERO_SVG}
+ setH($('#catI'),ico('grid'));setH($('#gridI'),ico('star'));setT('#catT',U.catT);setT('#gridT',U.gridT);
+ setH($('#trust'),(U.trust||[]).slice(0,4).map((x,i)=>`<div class="tg"><span class="ti">${ico(tr[i])}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join(''));
+ setT('#pTitle',U.pTitle);setT('#pSub',U.pSub);setT('#pBtn2',U.pBtn);setH($('#pgL'),ico('gift'));setH($('#pgR'),ico('gift'));
+ drawCats();bal();render()}
+function drawCats(){
+ setH($('#catGrid'),[{n:'সব',i:'grid'},...(S().cats||[])].map(c=>`<button class="ct ${c.n===cat?'on':''}" data-c="${esc(c.n)}"><span class="ci">${ico(c.i)}</span>${c.n==='সব'?'সবগুলো':esc(c.n)}</button>`).join(''));
+ setH($('#cats'),['সব',...CATS].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c==='সব'?'সবগুলো':esc(c)}</button>`).join(''));
+ $$('#sorts button').forEach(x=>x.classList.toggle('on',x.dataset.s===sortM))}
+function setSort(m){sortM=m;drawCats();render()}
+const bal=()=>{$('#wBal').textContent=tk(myBal());$('#wBtn .ad').textContent=DB.u?'Add Fund':'লগইন';$('#pBtn').hidden=!DB.u;if(DB.u)$('#pAv').src=DB.u.photo||'logo.svg';$('#tbLogin').textContent=DB.u?(DB.u.name||DB.u.email)+' · প্রোফাইল':'লগইন / রেজিস্টার'};
 const ST={pending:'যাচাই চলছে',paid:'পেমেন্ট সম্পন্ন',done:'সম্পন্ন',rejected:'বাতিল'};
 function profileView(){if(!DB.u)return;const u=DB.u,o=DB.d.orders.filter(x=>x.uid===u.uid);$('#pfAv').src=u.photo||'logo.svg';$('#pfName').textContent=u.name||'আমার অ্যাকাউন্ট';$('#pfMail').textContent=u.email;$('#pfBal').textContent=tk(myBal());$('#pfCnt').textContent=o.length;
  if(document.activeElement!==$('#pfPhone'))$('#pfPhone').value=localStorage.getItem('wb_phone')||'';
  $('#pfOrders').innerHTML=o.length?o.map(x=>`<div><span>${esc(x.site)}${x.kind==='zip'?' <small class="muted">(ZIP)</small>':''}<br><small class="muted">${fmtT(x.t)} · ${tk(x.price)}</small></span><span class="st ${esc(x.status)}">${ST[x.status]||esc(x.status)}</span></div>`).join(''):'<p class="empty" style="padding:14px">এখনো কোনো অর্ডার নেই।</p>'}
+const pct=x=>x.oldPrice>x.price?Math.round((1-x.price/x.oldPrice)*100):0;
 function render(){const q=$('#search').value.trim().toLowerCase();
- const l=DB.d.sites.filter(s=>(cat==='সব'||s.category===cat)&&(s.name+s.desc).toLowerCase().includes(q));
+ let l=DB.d.sites.filter(s=>(cat==='সব'||s.category===cat)&&(s.name+s.desc).toLowerCase().includes(q));
+ if(sortM==='deals')l=l.filter(x=>pct(x)>0).sort((a,b)=>pct(b)-pct(a));else l=[...l].sort((a,b)=>(b.created||0)-(a.created||0));
  $('#count').textContent=l.length?l.length+'টি আইটেম':'';$('#empty').hidden=!!l.length;
- $('#grid').innerHTML=l.map(s=>{const zip=s.kind==='zip';
+ setH($('#grid'),l.map(s=>{const zip=s.kind==='zip',off=pct(s);
   const btn=zip&&bought(s.id)?`<button class="btn ok" data-open-files>ডাউনলোড করুন</button>`:`<button class="btn gold" data-buy="${s.id}">Buy Now</button>`;
-  return`<article class="card"><div class="im">${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" ${zip?'class="zoom"':''}>`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}${zip?' · ZIP ফাইল':''}</span><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>${zip?`<p class="zipn">শুধু প্রিভিউ ছবি দেখানো হয়েছে। ফাইলটি কেনার পর ডাউনলোড করতে পারবেন${s.fileSize?' ('+fmtSz(s.fileSize)+')':''}।</p>`:''}<div class="price">${s.oldPrice>s.price?`<s class="old">${tk(s.oldPrice)}</s> `:''}${tk(s.price)}</div><div class="acts">${!zip&&s.demo?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(s.demo)}">Live Demo</a>`:''}${btn}</div></div></article>`}).join('')}
+  return`<article class="card"><div class="im">${off?`<span class="off">${off}% OFF</span>`:''}${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" ${zip?'class="zoom"':''}>`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}${zip?' · ZIP ফাইল':''}</span><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>${zip?`<p class="zipn">শুধু প্রিভিউ ছবি দেখানো হয়েছে। ফাইলটি কেনার পর ডাউনলোড করতে পারবেন${s.fileSize?' ('+fmtSz(s.fileSize)+')':''}।</p>`:''}<div class="price">${s.oldPrice>s.price?`<s class="old">${tk(s.oldPrice)}</s> `:''}${tk(s.price)}</div><div class="acts">${!zip&&s.demo?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(s.demo)}">Live Demo</a>`:''}${btn}</div></div></article>`}).join(''))}
 const openM=id=>$(id).classList.add('show'),closeAll=()=>$$('.shade').forEach(s=>s.classList.remove('show'));
 function pm(el,sel,opts,wallet){el.innerHTML=(wallet?`<label style="--c:#f5c451"><input type="radio" name="pm" value="wallet"><span class="w">ওয়ালেট<br>${tk(myBal())}</span></label>`:'')+Object.entries(METHODS).filter(([k])=>S().pay[k].on).map(([k,m])=>`<label style="--c:${m.c}"><input type="radio" name="pm" value="${k}"><span><img src="${m.img}" alt="${m.n}"></span></label>`).join('');
  const r=$(`input[value="${sel}"]`,el)||$('input',el);if(r){r.checked=true}return r?r.value:''}
@@ -67,12 +92,16 @@ async function download(btn){const id=btn.dataset.dl,t=btn.textContent;btn.disab
  catch(x){console.error(x);DB.toast(x.code==='permission-denied'||x.code==='storage/unauthorized'?'ডাউনলোডের অনুমতি নেই।':(x.message||'ডাউনলোড হয়নি'))}
  finally{btn.disabled=false;btn.textContent=t}}
 document.addEventListener('click',e=>{const t=e.target;
- if(t.matches('[data-c]')){cat=t.dataset.c;$$('#cats button').forEach(b=>b.classList.toggle('on',b===t));render()}
+ const ca=t.closest('[data-c]');if(ca){cat=ca.dataset.c;drawCats();render();if(ca.classList.contains('ct'))$('#market').scrollIntoView({behavior:'smooth'})}
+ if(t.closest('#sorts button')){setSort(t.dataset.s)}
+ const ns=t.closest('[data-sort]');if(ns)setSort(ns.dataset.sort);
+ if(t.closest('#tbLogin')){if(DB.u){profileView();openM('#prof')}else{pendingBuy=null;walletView();openM('#wal')}}
+ if(t.closest('#nav a')){$$('#nav a').forEach(x=>x.classList.toggle('on',x===t.closest('#nav a')))}
  if(t.matches('[data-buy]'))openBuy(t.dataset.buy);
  if(t.matches('[data-open-files]'))openFiles();
  if(t.matches('[data-dl]'))download(t);
  if(t.matches('img.zoom')){$('#lbImg').src=t.src;openM('#lb')}
- if(t.closest('#wBtn')||t.id==='heroFund'){pendingBuy=null;if(t.id==='heroFund')tab='add';walletView();openM('#wal');$('#nav').classList.remove('open')}
+ if(t.closest('#wBtn')||t.id==='heroFund'){pendingBuy=null;if(t.id==='heroFund')tab='add';walletView();openM('#wal')}
  if(t.matches('[data-close]')||t.classList.contains('shade'))closeAll();
  if(t.matches('.tabs button'))setTab(t.dataset.t);
  if(t.closest('#pBtn')){profileView();openM('#prof')}
@@ -80,11 +109,12 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='pfWal'){closeAll();tab='add';walletView();openM('#wal')}
  if(t.id==='pfFiles'){closeAll();openFiles()}
  if(t.id==='wOut'||t.id==='pfOut'){DB.logout().then(()=>{closeAll();bal();render()})}
- if(t.closest('#nav a'))$('#nav').classList.remove('open')});
+
+});
 document.addEventListener('change',e=>{if(e.target.name!=='pm')return;const v=e.target.value;
  if(e.target.closest('#buyPm')){buyM=v;syncBuy()}else{addM=v;payBox($('#wPay'),v)}});
 $('#gBtn').onclick=async()=>{$('#wLErr').textContent='';try{await DB.login()}catch(x){console.error(x);$('#wLErr').textContent=authErr(x)}};
-$('#hamb').onclick=()=>$('#nav').classList.toggle('open');$('#search').oninput=render;$('#buyForm').onsubmit=submitBuy;$('#wForm').onsubmit=submitFund;
+$('#sform').onsubmit=e=>{e.preventDefault();render();$('#market').scrollIntoView({behavior:'smooth'})};$('#search').oninput=render;$('#buyForm').onsubmit=submitBuy;$('#wForm').onsubmit=submitFund;
 document.addEventListener('keydown',e=>e.key==='Escape'&&closeAll());
 addEventListener('storage',()=>{DB.load();bal();render()});
 DB.onAuth=u=>{bal();if(u&&pendingBuy){const id=pendingBuy;pendingBuy=null;closeAll();openBuy(id)}
