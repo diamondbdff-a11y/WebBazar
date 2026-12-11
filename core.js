@@ -16,7 +16,7 @@ const ADMIN_EMAILS=['diamondbdff@gmail.com'];
 const FBV='https://www.gstatic.com/firebasejs/10.12.0/';
 const PERSONAL=['orders','funds','ledger','purchases','withdraws','tickets'];
 /* ফোনে ডেস্কটপ-লুক: viewport আগে থেকেই ফিক্সড-উইডথ, তাই পপআপ/টোস্ট বড় করে দেখাতে এই ক্লাস লাগে */
-if(Math.min(screen.width,screen.height)<900&&document.getElementById('lockF'))document.documentElement.classList.add('mob');
+if(Math.min(screen.width,screen.height)<900)document.documentElement.classList.add('mob');
 const ADM_PAGE=!!document.getElementById('lockF');
 const AUTH_ERR={'auth/unauthorized-domain':'এই ওয়েবসাইটের ডোমেইন Firebase → Authentication → Settings → Authorized domains-এ যোগ করা হয়নি।','auth/operation-not-allowed':'Firebase-এ Google সাইন-ইন চালু করা হয়নি (Authentication → Sign-in method → Google)।','auth/network-request-failed':'ইন্টারনেট সংযোগ চেক করুন।','auth/popup-blocked':'ব্রাউজার পপআপ ব্লক করেছে। পপআপ অনুমতি দিন।'};
 const authErr=e=>AUTH_ERR[e&&e.code]||('সাইন ইন হয়নি: '+((e&&(e.code||e.message))||'অজানা ত্রুটি'));
