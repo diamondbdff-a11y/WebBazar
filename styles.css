@@ -460,3 +460,32 @@ body.sf .cta2{padding:16px}body.sf footer{padding:14px}
 body.sf .top{padding:8px 2vw!important;gap:12px}
 body.sf .sbox{flex:1 1 auto;max-width:none!important}
 @media(prefers-reduced-motion:reduce){.hslide .sl{transition:none}}
+
+/* v19: হিরো — ছোট লোগো মাঝের ফাঁকা ঘরে, স্লাইডার উপরে উঠে ডানে বড় (শুধু ডেস্কটপ-লেআউট; viewport অপরিবর্তিত) */
+@media(min-width:861px){
+.hero2{grid-template-columns:1fr 190px 1.28fr;gap:14px;align-items:start;padding-top:12px}
+.hero2.noslides{grid-template-columns:1.02fr .98fr;align-items:center}
+.hero2 .hcopy{align-self:start}
+.hero2 .hmini{align-self:center;justify-self:center;margin:0;max-width:190px;width:100%}
+.hero2 .hmini svg,.hero2 .hmini img{max-height:190px;width:100%;height:auto}
+.hero2 .hslide{align-self:start;margin-top:0;width:100%}
+}
+
+/* v20: প্রিমিয়াম ঝিলমিল — স্লাইডার ব্যানার + ছোট লোগো আলোর মতো জ্বলবে */
+@keyframes bz-glow{
+0%,100%{box-shadow:0 0 18px color-mix(in srgb,var(--blue) 60%,transparent),0 0 40px color-mix(in srgb,var(--blue) 35%,transparent),inset 0 0 18px #2f7bff33;border-color:color-mix(in srgb,var(--blue) 75%,transparent)}
+50%{box-shadow:0 0 28px color-mix(in srgb,var(--gold) 70%,transparent),0 0 64px color-mix(in srgb,var(--gold) 40%,transparent),inset 0 0 26px #ffc61a2e;border-color:color-mix(in srgb,var(--gold) 80%,transparent)}}
+@keyframes bz-sweep{0%{transform:translateX(-140%) skewX(-20deg)}55%,100%{transform:translateX(340%) skewX(-20deg)}}
+@keyframes bz-logoglow{
+0%,100%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--blue) 70%,transparent)) drop-shadow(0 0 22px color-mix(in srgb,var(--blue) 40%,transparent)) brightness(1)}
+50%{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--gold) 90%,transparent)) drop-shadow(0 0 34px color-mix(in srgb,var(--gold) 55%,transparent)) brightness(1.18)}}
+@keyframes bz-spark{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+
+.hslide:not(.art){animation:bz-glow 3.2s ease-in-out infinite}
+.hslide:not(.art)::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:34%;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent,#ffffff55 45%,#fff9d8aa 50%,#ffffff55 55%,transparent);mix-blend-mode:screen;animation:bz-sweep 4.2s ease-in-out infinite}
+
+.hero2 .hmini svg,.hero2 .hmini img{animation:bz-logoglow 2.8s ease-in-out infinite}
+.hero2 .hmini{position:relative}
+.hero2 .hmini::before,.hero2 .hmini::after{content:"✦";position:absolute;color:#fff6c2;text-shadow:0 0 8px var(--gold),0 0 18px var(--gold);pointer-events:none;opacity:0;animation:bz-spark 2.4s ease-in-out infinite}
+.hero2 .hmini::before{top:6%;right:10%;font-size:1.1rem}
+.hero2 .hmini::after{bottom:10%;left:8%;font-size:.8rem;animation-delay:-1.2s}
