@@ -14,7 +14,16 @@ service cloud.firestore {
 
     function walletPath(u) { return /databases/$(database)/documents/wallets/$(u); }
     function orderPath(o)  { return /databases/$(database)/documents/orders/$(o); }
-    function sitePrice(s)  { return get(/databases/$(database)/documents/sites/$(s)).data.price; }
+    function dealPath(s) { return /databases/$(database)/documents/deals/$(s); }
+    // সার্ভারের সময় (request.time) অনুযায়ী: অফার চালু থাকলে অফার-দাম, নইলে মূল দাম
+    function sitePrice(s) {
+      let p = get(/databases/$(database)/documents/sites/$(s)).data.price;
+      return exists(dealPath(s))
+        && request.time.toMillis() >= get(dealPath(s)).data.start
+        && request.time.toMillis() < get(dealPath(s)).data.end
+        && get(dealPath(s)).data.price < p
+        ? get(dealPath(s)).data.price : p;
+    }
     function couponPath(c) { return /databases/$(database)/documents/coupons/$(c); }
 
     // কুপনসহ অর্ডারের দাম: সাইটের দাম থেকে কুপনের ছাড় বাদ দিলে যা হয়, তার সাথে মিলতে হবে (সার্ভারেই যাচাই)
@@ -39,6 +48,7 @@ service cloud.firestore {
     }
 
     // সবাই দেখতে পারে
+    match /deals/{id}    { allow read: if true; allow write: if isAdmin(); }
     match /sites/{id}    { allow read: if true; allow write: if isAdmin(); }
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
     match /slides/{id}   { allow read: if true; allow write: if isAdmin(); }
@@ -57,7 +67,10 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn() && wid == request.auth.uid
             && request.resource.data.uid == wid
+            && request.resource.data.bal is number
+            && request.resource.data.bal >= 0
             && request.resource.data.bal < resource.data.bal
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid','email','name','bal','tx','lastBuy'])
             && request.resource.data.lastBuy is string);
     }
 
@@ -169,6 +182,10 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'status'])
             && request.resource.data.status == 'open');
     }
+
+    // ক্রেডিট হওয়া TrxID ও অ্যাডমিন লগ (লগ মোছা বা বদলানো যায় না)
+    match /trxpaid/{t} { allow read, create: if isAdmin(); }
+    match /adminlog/{l} { allow read, create: if isAdmin(); }
 
     // একই TrxID দুইবার ব্যবহার ঠেকানোর তালিকা
     match /trx/{tid} {
