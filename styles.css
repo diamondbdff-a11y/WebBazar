@@ -414,3 +414,27 @@ body.sf .card .acts .btn{padding:6px;font-size:.85rem}
 body.sf section{padding:20px 3vw}body.sf .steps li{padding:14px}
 body.sf .cta2{padding:16px}body.sf footer{padding:14px}
 .off{font-size:.68rem;padding:2px 8px}
+
+/* ===== v15: আসল মোবাইল লেআউট (viewport=device-width) — ডেস্কটপ ডিজাইন অপরিবর্তিত ===== */
+@media(max-width:860px){
+ body.sf .tbar{font-size:.74rem}
+ body.sf .top{padding:8px 12px;gap:8px}
+ body.sf #brand{font-size:1.05rem}body.sf .top .logo .lt small{display:none}
+ .hero2{padding-top:18px;padding-bottom:6px}
+ .hero2 .h1a{font-size:1.9rem}.hero2 .h1b{font-size:2.5rem}.hsub{font-size:1rem}
+ .hart svg,.hart img{max-height:220px;margin:auto;display:block}
+ .cgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .ct{min-height:74px;padding:8px 2px;font-size:.72rem;line-height:1.15;word-break:break-word;text-align:center}
+ .ct .ci{font-size:1.5rem}
+ .tgrid{grid-template-columns:1fr 1fr;gap:8px}
+ body.sf .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body.sf .card h3{font-size:.9rem}
+ body.sf .card .price{font-size:1.1rem}
+ body.sf .card .acts .btn{font-size:.85rem;padding:8px 6px}
+ .promo{flex-wrap:wrap;gap:10px;padding:16px 14px}.promo .pt b{font-size:1.3rem}.promo .pg{font-size:2rem}
+ body.sf section{padding:20px 12px}
+ body.sf main>.sx{padding-left:12px;padding-right:12px}
+ body.sf footer{padding:14px 12px}
+ body.sf>main{min-height:0}
+}
+@media(max-width:360px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
