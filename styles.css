@@ -542,11 +542,12 @@ body.sf .sbox{flex:1 1 auto;max-width:none!important}
 
 /* ডেস্কটপ-লেআউট (ফোনেও এটাই, কারণ viewport=1280): কপি | লোগো | ডানে ব্যানার+টিভি */
 @media(min-width:861px){
-.hero2{grid-template-columns:minmax(0,1fr) 150px minmax(0,1.6fr);column-gap:14px;row-gap:16px;align-items:start}
+.hero2{grid-template-columns:minmax(0,1fr) 180px minmax(0,1.6fr);column-gap:14px;row-gap:16px;align-items:start}
 .hero2 .hcopy{grid-column:1;grid-row:1 / span 2;align-self:center}
-.hero2 .hmini{grid-column:2;grid-row:1 / span 2;align-self:center;max-width:150px}
+.hero2 .hmini{grid-column:2;grid-row:1;align-self:start;justify-self:center;margin-top:0;max-width:180px;width:100%}
+.hero2 .hmini svg,.hero2 .hmini img{max-height:180px}
 .hero2 .hslide{grid-column:3;grid-row:1}
-.hero2 .htv{grid-column:3;grid-row:2}
+.hero2 .htv{grid-column:2 / span 2;grid-row:2}
 .hero2 .hslide:not(.art),.hero2 .htv{aspect-ratio:16/10}
 .hero2.noslides{grid-template-columns:1.02fr .98fr;align-items:center}
 .hero2.noslides .hcopy,.hero2.noslides .hmini,.hero2.noslides .hslide{grid-column:auto;grid-row:auto}
@@ -556,3 +557,9 @@ body.sf .sbox{flex:1 1 auto;max-width:none!important}
 .hero2 .htv{aspect-ratio:16/11;margin-top:10px}
 .htv .cap h4{font-size:.95rem}.htv .prow .price{font-size:1.1rem}
 }
+
+/* v19: টিভি — ছবি উপরে পরিষ্কার, নাম-দাম নিচে আলাদা প্যানেলে (ছবির উপর বসে না) */
+.htv .sc{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#0e2260,#020821 75%)}
+.htv .sc img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:contain;object-position:center;padding:6px 8px 0}
+.htv .sc .ph{flex:1 1 auto;height:auto}
+.htv .cap{position:relative;flex:none;left:auto;right:auto;bottom:auto;padding:8px 14px 28px;background:linear-gradient(#0a1a52,#020821);border-top:1px solid #f5c4514d}
