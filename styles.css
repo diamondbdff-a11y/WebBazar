@@ -438,3 +438,10 @@ body.sf .cta2{padding:16px}body.sf footer{padding:14px}
  body.sf>main{min-height:0}
 }
 @media(max-width:360px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v17: ফোনে ওয়ালেট পপআপ যেন পাশে না কেটে একই স্ক্রিনের ভেতরে থাকে */
+.mob #wal .sheet.wdash{width:min(500px,52%);max-width:none;grid-template-columns:1fr;overflow-x:hidden}
+.mob #wal .sheet.wdash>*{min-width:0;max-width:100%}
+.mob .sheet{overflow-x:hidden}.mob .sheet *{min-width:0}
+.mob .wnav{grid-template-columns:1fr 1fr}
+.pm label{position:relative;min-width:0}.pm input{width:1px!important;height:1px!important;left:0;top:0}
