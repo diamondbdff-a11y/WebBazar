@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=1280"><meta name="theme-color" content="#030a24"><link rel="icon" href="logo.svg" type="image/svg+xml"><title>WebBazar Admin</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="styles.css?v=14"></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"><link rel="stylesheet" href="styles.css?v=14"><style>html.mob body.adm #modal .sheet,body.adm #modal .sheet{--z:1.65;width:min(620px,86%);padding:14px 16px;max-height:calc(92vh/var(--z))}
+html:not(.mob) body.adm #modal .sheet{max-height:92vh}
+#modal h2{font-size:1.1rem;margin:0}
+#modal #mf{grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end}
+#modal #mf>.two{display:contents}
+#modal #mf>:is(#dbox,#zbox,.acts,.zbox,p){grid-column:1/-1}
+#modal #mf label{font-size:.78rem;gap:3px}
+#modal #mf :is(input,select,textarea){padding:6px 9px;min-width:0}
+#modal #mf textarea{min-height:0;height:46px}
+#modal #pv{max-height:70px!important;justify-self:center}
+#modal #mf>label:has(textarea){grid-column:1/-1}</style></head>
 <body class="adm"><div class="aurora"></div>
 <div class="lock" id="lock"><form id="lockF" onsubmit="return false"><a class="logo" style="justify-content:center" href="index.html"><svg class="lgi" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 9h5l4.5 16h17l4-12H10" fill="none" stroke="#ffc61a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="32" r="3" fill="#38c6ff"/><circle cx="28" cy="32" r="3" fill="#38c6ff"/><path d="M1 15h6M2 20h7" stroke="#ffc61a" stroke-width="2.5" stroke-linecap="round"/></svg><span class="lt2"><strong>WebBazar</strong><small>Admin</small></span></a><p class="muted" id="lkMsg">অ্যাডমিন Gmail দিয়ে সাইন ইন করুন</p><button class="btn gold" id="aLogin" type="button">Google দিয়ে সাইন ইন</button><button class="btn ghost" id="aOut" type="button" hidden>অন্য অ্যাকাউন্টে যান</button><p class="err" id="pinE"></p></form></div>
 <aside class="side" id="side"><a class="logo" href="index.html"><svg class="lgi" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 9h5l4.5 16h17l4-12H10" fill="none" stroke="#ffc61a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="32" r="3" fill="#38c6ff"/><circle cx="28" cy="32" r="3" fill="#38c6ff"/><path d="M1 15h6M2 20h7" stroke="#ffc61a" stroke-width="2.5" stroke-linecap="round"/></svg><span class="lt2"><strong>WebBazar</strong><small>Digital Marketplace</small></span></a>
