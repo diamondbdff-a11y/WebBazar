@@ -15,6 +15,22 @@ service cloud.firestore {
     function walletPath(u) { return /databases/$(database)/documents/wallets/$(u); }
     function orderPath(o)  { return /databases/$(database)/documents/orders/$(o); }
     function sitePrice(s)  { return get(/databases/$(database)/documents/sites/$(s)).data.price; }
+    function couponPath(c) { return /databases/$(database)/documents/coupons/$(c); }
+
+    // কুপনসহ অর্ডারের দাম: সাইটের দাম থেকে কুপনের ছাড় বাদ দিলে যা হয়, তার সাথে মিলতে হবে (সার্ভারেই যাচাই)
+    function couponPrice(c, sp) {
+      return c.type == 'pct' ? sp - sp * c.val / 100 : sp - c.val;
+    }
+    function priceOk(d) {
+      return d.price == sitePrice(d.siteId)
+        || (d.coupon is string
+            && exists(couponPath(d.coupon))
+            && get(couponPath(d.coupon)).data.on == true
+            && d.price >= 1
+            && d.price < sitePrice(d.siteId)
+            && d.price >= math.floor(couponPrice(get(couponPath(d.coupon)).data, sitePrice(d.siteId)))
+            && d.price <= math.ceil(couponPrice(get(couponPath(d.coupon)).data, sitePrice(d.siteId))) + 1);
+    }
 
     // ওয়ালেট কেনা: একই ব্যাচে ওয়ালেট থেকে দাম কাটা হয়েছে এবং lastBuy == এই অর্ডার — এটাই প্রমাণ।
     function debited(u, oid, price) {
@@ -50,7 +66,7 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (signedIn()
             && request.resource.data.uid == request.auth.uid
-            && request.resource.data.price == sitePrice(request.resource.data.siteId)
+            && priceOk(request.resource.data)
             && (
               (request.resource.data.status == 'pending'
                 && request.resource.data.method in ['bkash', 'nagad', 'rocket'])
@@ -83,7 +99,7 @@ service cloud.firestore {
             && !exists(orderPath(request.resource.data.orderId))
             && getAfter(orderPath(request.resource.data.orderId)).data.siteId == request.resource.data.siteId
             && getAfter(orderPath(request.resource.data.orderId)).data.method == 'wallet'
-            && debited(request.auth.uid, request.resource.data.orderId, sitePrice(request.resource.data.siteId)));
+            && debited(request.auth.uid, request.resource.data.orderId, getAfter(orderPath(request.resource.data.orderId)).data.price));
     }
 
     match /ledger/{lid} {
@@ -96,6 +112,61 @@ service cloud.firestore {
             && !exists(orderPath(request.resource.data.ref))
             && getAfter(orderPath(request.resource.data.ref)).data.uid == request.auth.uid
             && getAfter(orderPath(request.resource.data.ref)).data.price == request.resource.data.amt);
+    }
+
+    // কুপন: কোড জানা থাকলে যে কেউ একটা কুপন পড়তে পারে, কিন্তু তালিকা শুধু অ্যাডমিন দেখে
+    match /coupons/{code} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    // উইথড্র রিকোয়েস্ট: কাস্টমার নিজের ব্যালেন্সের মধ্যে রিকোয়েস্ট পাঠায়; টাকা কাটা ও অনুমোদন অ্যাডমিন করে
+    match /withdraws/{wid} {
+      allow read: if isAdmin() || mine();
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'pending'
+            && request.resource.data.amt is number
+            && request.resource.data.amt > 0
+            && exists(walletPath(request.auth.uid))
+            && request.resource.data.amt <= get(walletPath(request.auth.uid)).data.bal);
+    }
+
+    // রিভিউ: কাস্টমার pending রিভিউ দেয় (প্রতি প্রোডাক্টে একটাই); অ্যাডমিন অনুমোদন করলে সবাই দেখে
+    match /reviews/{rid} {
+      allow read: if isAdmin() || resource.data.status == 'approved' || mine();
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && rid == request.auth.uid + '_' + request.resource.data.siteId
+            && request.resource.data.status == 'pending'
+            && request.resource.data.rating is number
+            && request.resource.data.rating >= 1
+            && request.resource.data.rating <= 5
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 400);
+    }
+
+    // সাপোর্ট টিকিট: কাস্টমার খুলতে ও নিজের টিকিটে রিপ্লাই দিতে পারে; অ্যাডমিন উত্তর দেয় ও বন্ধ করে
+    match /tickets/{tid} {
+      allow read: if isAdmin() || mine();
+      allow delete: if isAdmin();
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'open'
+            && request.resource.data.subject is string
+            && request.resource.data.subject.size() <= 80
+            && request.resource.data.msg is string
+            && request.resource.data.msg.size() <= 600);
+      allow update: if isAdmin()
+        || (mine()
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'status'])
+            && request.resource.data.status == 'open');
     }
 
     // একই TrxID দুইবার ব্যবহার ঠেকানোর তালিকা
