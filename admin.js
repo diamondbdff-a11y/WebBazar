@@ -95,6 +95,7 @@ function siteForm(id){const s=D().sites.find(x=>x.id===id)||{},kind0=s.kind||'si
     else{o.fileName=s.fileName;o.fileSize=s.fileSize}}
    catch(e){console.error(e);btn.disabled=false;btn.textContent='Save';$('#zp').hidden=true;return DB.toast(file?'ফাইল আপলোড হয়নি ('+(e.code||e.message)+'). Firebase Storage চালু আছে কিনা দেখুন, অথবা লিংক ব্যবহার করুন।':'সেভ হয়নি: '+(e.code||e.message))}}
   else if(s.kind==='zip')DB.delDelivery(o.id);
+  if(window.dealSave&&!await window.dealSave(o,f))return;
   const i=D().sites.findIndex(x=>x.id===id);i<0?D().sites.unshift(o):D().sites[i]=o;DB.save();shut();draw();DB.toast('সংরক্ষিত')});
  $('#kd').onchange=e=>{const z=e.target.value==='zip';$('#zbox').hidden=!z;$('#dbox').hidden=z};
  $('#fi').onchange=e=>e.target.files[0]&&DB.img(e.target.files[0],d=>{imgData=d;$('#pv').src=d;$('#pv').hidden=false})}
