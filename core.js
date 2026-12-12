@@ -108,7 +108,7 @@ const DB={k:ADM_PAGE?'webbazar_v6a':'webbazar_v6',d:null,fs:null,u:null,adm:ADM_
   const zip=site.kind==='zip',o={id:uid(),t,uid:u.uid,email:u.email,siteId:site.id,site:site.name,price,name,phone,method:'wallet',status:'paid',kind:zip?'zip':'site',...(coupon?{coupon}:{})},
    nb=w.bal-price,nw={...w,uid:u.uid,email:u.email,name:u.name,bal:nb,tx:[{t,amt:-price,note:'কেনা: '+site.name,bal:nb},...w.tx].slice(0,300),lastBuy:o.id},
    lg={id:uid(),t,type:'sale',amt:price,note:site.name+' ('+name+')',via:'wallet',ref:o.id,uid:u.uid},
-   pu=zip?{id:u.uid+'_'+site.id,uid:u.uid,siteId:site.id,site:site.name,fileName:site.fileName||'',t,orderId:o.id}:null;
+   pu=zip&&!this.d.purchases.some(p=>p.id===u.uid+'_'+site.id)?{id:u.uid+'_'+site.id,uid:u.uid,siteId:site.id,site:site.name,fileName:site.fileName||'',t,orderId:o.id}:null;
   const b=f.writeBatch(db);b.set(f.doc(db,'wallets',u.uid),nw);b.set(f.doc(db,'orders',o.id),o);b.set(f.doc(db,'ledger',lg.id),lg);if(pu)b.set(f.doc(db,'purchases',pu.id),pu);
   await b.commit();
   this.d.wallets[u.uid]=nw;this.d.orders.unshift(o);this.d.ledger.unshift(lg);if(pu)this.d.purchases.unshift(pu);

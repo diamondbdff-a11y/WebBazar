@@ -4,6 +4,9 @@ let cat='সব',cur=null,buyM='bkash',addM='bkash',tab='add',pendingBuy=null,cp
 const curPrice=()=>cpn&&cur?cpn.price:(cur?+cur.price:0);
 const S=()=>DB.d.set,ME=()=>DB.u?DB.u.uid:'',myBal=()=>DB.u?DB.wallet(DB.u.uid).bal:0;
 const bought=id=>DB.d.purchases.some(p=>p.siteId===id);
+/* কেনার পর ১ ঘণ্টা কার্ডে "ডাউনলোড" দেখায়, তারপর আবার "Buy Now"। ফাইলটা "আমার ফাইল"-এ থেকে যায়। */
+const DL_MS=60*60*1000;
+const fresh=id=>{const min=Date.now()-DL_MS;return bought(id)&&(DB.d.purchases.some(p=>p.siteId===id&&p.t>min)||DB.d.orders.some(o=>o.siteId===id&&o.uid===ME()&&o.method==='wallet'&&o.status!=='rejected'&&o.t>min))};
 let sortM='all',heroKey=null;
 const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}},setT=(sel,t)=>{const el=$(sel);if(el.textContent!==t)el.textContent=t};
 const okHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
@@ -42,7 +45,7 @@ function render(){const q=$('#search').value.trim().toLowerCase();
  if(sortM==='deals')l=l.filter(x=>pct(x)>0).sort((a,b)=>pct(b)-pct(a));else l=[...l].sort((a,b)=>(b.created||0)-(a.created||0));
  $('#count').textContent=l.length?l.length+'টি আইটেম':'';$('#empty').hidden=!!l.length;
  setH($('#grid'),l.map(s=>{const zip=s.kind==='zip',off=pct(s);
-  const btn=zip&&bought(s.id)?`<button class="btn ok" data-open-files>ডাউনলোড করুন</button>`:`<button class="btn gold" data-buy="${s.id}">${ico('cart')} Buy Now</button>`;
+  const btn=zip&&fresh(s.id)?`<button class="btn ok" data-open-files>ডাউনলোড করুন</button>`:`<button class="btn gold" data-buy="${s.id}">${ico('cart')} Buy Now</button>`;
   return`<article class="card"><div class="im">${off?`<span class="off">${off}% OFF</span>`:''}${s.image?`<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" ${zip?'class="zoom"':''}>`:esc(s.name[0])}</div><div class="body"><span class="tag">${esc(s.category)}${zip?' · ZIP ফাইল':''}</span><h3>${esc(s.name)}</h3>${(()=>{const v=rvStat(s.id);return v?stars(v.r,v.n):stars(s.rating)})()}<p>${esc(s.desc)}</p><div class="price">${s.oldPrice>s.price?`<s class="old">${tk(s.oldPrice)}</s> `:''}${tk(s.price)}</div><div class="acts">${!zip&&s.demo?`<a class="btn ghost" target="_blank" rel="noopener" href="${esc(s.demo)}">Live Demo</a>`:''}${btn}</div></div></article>`}).join(''))}
 const openM=id=>$(id).classList.add('show'),closeAll=()=>$$('.shade').forEach(s=>s.classList.remove('show'));
 function pm(el,sel,opts,wallet){el.innerHTML=(wallet?`<label style="--c:#f5c451"><input type="radio" name="pm" value="wallet"><span class="w">ওয়ালেট<br>${tk(myBal())}</span></label>`:'')+Object.entries(METHODS).filter(([k])=>S().pay[k].on).map(([k,m])=>`<label style="--c:${m.c}"><input type="radio" name="pm" value="${k}"><span><img src="${m.img}" alt="${m.n}"></span></label>`).join('');
@@ -53,7 +56,7 @@ function payBox(el,m,amt){if(m==='wallet'||!m){el.innerHTML='';return}const p=S(
 function needLogin(msg){pendingBuy=msg||null;walletView();openM('#wal')}
 function openBuy(id){cur=DB.d.sites.find(s=>s.id===id);if(!cur)return;
  if(!DB.u)return needLogin(id);
- if(cur.kind==='zip'&&bought(id)){DB.toast('এই ফাইল আপনি আগেই কিনেছেন — ডাউনলোড করুন।');return openFiles()}
+ if(cur.kind==='zip'&&fresh(id)){DB.toast('এই ফাইল আপনি আগেই কিনেছেন — ডাউনলোড করুন।');return openFiles()}
  cpn=null;$('#cpMsg').textContent='';buyInfo();const f=$('#buyForm');f.reset();f.name.value=DB.u.name||'';f.phone.value=localStorage.getItem('wb_phone')||'';
  buyM=pm($('#buyPm'),myBal()>=curPrice()?'wallet':buyM,0,true);syncBuy();$('#buyErr').textContent='';openM('#buy')}
 const buyInfo=()=>{$('#buyInfo').innerHTML=esc(cur.name)+' — '+(cpn?`<s class="muted">${tk(cur.price)}</s> <b style="color:var(--gold)">${tk(cpn.price)}</b> (কুপন ${esc(cpn.code)})`:tk(cur.price))+(cur.kind==='zip'?' (ZIP ফাইল)':'')};
@@ -167,4 +170,5 @@ addEventListener('storage',()=>{DB.load();bal();render()});
 DB.onAuth=u=>{bal();if(u&&pendingBuy){const id=pendingBuy;pendingBuy=null;closeAll();openBuy(id)}
  else if(u&&$('#wal').classList.contains('show')&&!$('#wLogin').hidden){closeAll();DB.toast('স্বাগতম, '+(u.name||u.email))}
  else if($('#wal').classList.contains('show'))walletView()};
+setInterval(render,30000); /* সময় শেষ হলে পেজ রিফ্রেশ ছাড়াই বাটন বদলায় */
 DB.onSync=()=>{init();if($('#wal').classList.contains('show'))walletView();if($('#prof').classList.contains('show'))profileView();if($('#tkm').classList.contains('show')&&!document.activeElement.matches('[data-tri],#tkForm *'))ticketView()};init();
