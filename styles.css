@@ -563,3 +563,35 @@ body.sf .sbox{flex:1 1 auto;max-width:none!important}
 .htv .sc img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:contain;object-position:center;padding:6px 8px 0}
 .htv .sc .ph{flex:1 1 auto;height:auto}
 .htv .cap{position:relative;flex:none;left:auto;right:auto;bottom:auto;padding:8px 14px 28px;background:linear-gradient(#0a1a52,#020821);border-top:1px solid #f5c4514d}
+
+/* v22: টিভি — পপ-আপ ছবি + কোডিং / টার্মিনাল / সাইট-বিল্ড দৃশ্য */
+.htv .sc.shot.on img{animation:tvpop .85s cubic-bezier(.2,1.35,.4,1) both}
+.htv .sc.shot.on .cap{animation:tvrise .6s .25s ease both}
+@keyframes tvpop{from{opacity:0;transform:scale(.45) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes tvrise{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+.htv .sc.tech{padding:40px 10px 26px;background:radial-gradient(ellipse at 50% 0,#14307a,#020821 70%);text-align:left}
+.htv .whead{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px 10px 0 0;background:#111d4d;border:1px solid #2f7bff55;border-bottom:0}
+.htv .whead i{width:8px;height:8px;border-radius:50%;background:#ff5f57}.htv .whead i:nth-child(2){background:#febc2e}.htv .whead i:nth-child(3){background:#28c840}
+.htv .whead b{margin-left:6px;font:600 .72rem "Hind Siliguri",sans-serif;color:#cfe0ff}
+.htv .wbody{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;padding:7px 8px;border-radius:0 0 10px 10px;background:#030a1f;border:1px solid #2f7bff55;
+ font:600 .74rem/1.5 ui-monospace,Consolas,"Hind Siliguri",monospace;color:#dbe7ff}
+.htv .ln{display:flex;gap:8px;white-space:pre}
+.htv .ln em{flex:none;width:1.4em;text-align:right;font-style:normal;color:#4d6299}
+.htv .ln:last-child:not(.end) .tx::after{content:"▌";color:var(--gold);animation:tvblink .7s infinite}
+.htv .tx .k-kw{color:#ff7bc8}.htv .tx .k-st{color:#8ff0a4}.htv .tx .k-fn{color:#6fd3ff}.htv .tx .k-tg{color:#ffc857}.htv .tx .k-nm{color:#c9a6ff}.htv .tx .k-cm{color:#6c82b8}
+.htv .term .wbody{color:#8ff0a4}
+.htv .bp{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:14px 1.3fr 1fr 18px;gap:6px;height:calc(100% - 12px)}
+.htv .bk{border-radius:7px;opacity:0}
+.htv .sc.on .bk{animation:tvpop .55s cubic-bezier(.2,1.35,.4,1) forwards}
+.htv .bnav,.htv .bhero{grid-column:1 / -1}
+.htv .bnav{background:linear-gradient(90deg,#ffc61a 0 18%,#1c3a8f 18%)}
+.htv .bhero{background:linear-gradient(120deg,#2f7bff,#7b3fe4 55%,#ffc61a)}
+.htv .bcard{background:linear-gradient(#38c6ff66 0 60%,#14265f 60%);border:1px solid #38c6ff66}
+.htv .bbtn{grid-column:2;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.htv .bprog{position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+.htv .bprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold))}
+.htv .sc.on .bprog i{animation:tvbar 3s ease forwards}
+.htv .bcur{position:absolute;left:12%;top:20%;color:#fff;text-shadow:0 0 8px #000;transform:rotate(-135deg)}
+.htv .sc.on .bcur{animation:tvcur 3.2s ease-in-out forwards}
+@keyframes tvcur{35%{left:75%;top:40%}65%{left:30%;top:65%}100%{left:54%;top:84%}}
+@media(prefers-reduced-motion:reduce){.htv .sc.shot.on img,.htv .sc.shot.on .cap,.htv .sc.on .bcur{animation:none}.htv .sc.on .bk{animation:none;opacity:1}}
